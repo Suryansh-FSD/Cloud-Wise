@@ -53,6 +53,28 @@ export async function callGroqStructured<T>(options: {
 
   const fetcher = options.fetchImpl ?? fetch;
 
+  const isGptOss = model.includes("gpt-oss");
+  const requestBody: Record<string, unknown> = {
+    model,
+    temperature: 0.2,
+    max_completion_tokens: options.maxTokens ?? 2500,
+    messages: [
+      { role: "system", content: options.systemPrompt },
+      { role: "user", content: options.userPrompt },
+    ],
+    response_format: {
+      type: "json_schema",
+      json_schema: {
+        name: options.jsonSchema.name,
+        strict: true,
+        schema: options.jsonSchema.schema,
+      },
+    },
+  };
+  if (isGptOss) {
+    requestBody.reasoning_effort = "low";
+  }
+
   let response: Response;
   try {
     response = await fetcher(GROQ_CHAT_COMPLETIONS_URL, {
@@ -62,28 +84,16 @@ export async function callGroqStructured<T>(options: {
         Authorization: `Bearer ${apiKey}`,
       },
       signal: combinedSignal,
-      body: JSON.stringify({
-        model,
-        temperature: 0.2,
-        max_tokens: options.maxTokens ?? 900,
-        messages: [
-          { role: "system", content: options.systemPrompt },
-          { role: "user", content: options.userPrompt },
-        ],
-        response_format: {
-          type: "json_schema",
-          json_schema: {
-            name: options.jsonSchema.name,
-            strict: true,
-            schema: options.jsonSchema.schema,
-          },
-        },
-      }),
+      body: JSON.stringify(requestBody),
     });
   } catch (err) {
     const isAbort =
       err instanceof Error &&
       (err.name === "AbortError" || err.name === "TimeoutError");
+    console.error("[CloudWise AI] Groq network/timeout error", {
+      model,
+      reason: isAbort ? "timeout" : "provider_error",
+    });
     return {
       ok: false,
       model,
@@ -92,6 +102,7 @@ export async function callGroqStructured<T>(options: {
   }
 
   if (response.status === 429) {
+    console.warn("[CloudWise AI] Groq rate limited", { model, status: 429 });
     return {
       ok: false,
       model,
@@ -101,6 +112,20 @@ export async function callGroqStructured<T>(options: {
   }
 
   if (!response.ok) {
+    let errorCode: string | undefined;
+    try {
+      const errBody = (await response.json()) as {
+        error?: { code?: string; type?: string };
+      };
+      errorCode = errBody?.error?.code || errBody?.error?.type;
+    } catch {
+      // Ignore non-JSON error body
+    }
+    console.error("[CloudWise AI] Groq HTTP error", {
+      model,
+      status: response.status,
+      errorCode: errorCode ?? "unknown",
+    });
     return {
       ok: false,
       model,

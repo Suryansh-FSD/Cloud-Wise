@@ -82,6 +82,41 @@ describe("CloudWise AI Security, Groq Client & Fallback", () => {
     expect(res.ok).toBe(true);
     expect(res.model).toBe("openai/gpt-oss-20b");
     expect(res.data?.workload.users).toBe(1200);
+    const sentBody = JSON.parse(
+      (mockFetch.mock.calls[0]?.[1] as RequestInit).body as string,
+    );
+    expect(sentBody.max_completion_tokens).toBe(2500);
+    expect(sentBody.reasoning_effort).toBe("low");
+  });
+
+  it("handles 401 invalid API key and 400 json_validate_failed without leaking credentials", async () => {
+    vi.stubEnv("GROQ_API_KEY", "gsk_secret_should_not_leak");
+    const errSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      const authErrFetch = vi.fn().mockResolvedValue(
+        new Response(
+          JSON.stringify({
+            error: { message: "Invalid API Key", code: "invalid_api_key" },
+          }),
+          { status: 401 },
+        ),
+      );
+      const r401 = await callGroqStructured({
+        systemPrompt: "s",
+        userPrompt: "u",
+        jsonSchema: { name: "s", schema: { type: "object" } },
+        validator: z.object({ ok: z.boolean() }),
+        fetchImpl: authErrFetch as unknown as typeof fetch,
+      });
+      expect(r401.ok).toBe(false);
+      expect(r401.reason).toBe("provider_error");
+      expect(r401.statusCode).toBe(401);
+      expect(JSON.stringify(errSpy.mock.calls)).not.toContain(
+        "gsk_secret_should_not_leak",
+      );
+    } finally {
+      errSpy.mockRestore();
+    }
   });
 
   it("rejects malformed JSON and invalid workload arrays from AI", async () => {

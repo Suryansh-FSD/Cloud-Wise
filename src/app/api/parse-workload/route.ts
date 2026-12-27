@@ -180,7 +180,7 @@ export async function POST(request: Request) {
     jsonSchema: GROQ_PARSE_JSON_SCHEMA,
     validator: aiProposalSchema,
     signal: request.signal,
-    maxTokens: 900,
+    maxTokens: 2500,
   });
 
   if (!aiResult.ok || !aiResult.data) {
