@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, BookOpen, Sliders } from "lucide-react";
@@ -16,33 +16,33 @@ import { ABES_SYSTEM_PARAMS as params } from "@/config/cloud-config";
 
 const CAPABILITIES = [
   {
-    title: "Service & Deployment Model Advisor",
-    desc: "Evaluates OS control, campus residency, and multi-tenant needs to recommend IaaS, PaaS, or SaaS across Public, Private, Hybrid, or Community clouds.",
+    title: "Choose a cloud model",
+    desc: "See which service and deployment models fit your operating system and data residency requirements.",
     href: "/recommendation",
   },
   {
-    title: "Five-Way Monthly Cost Engine",
-    desc: "Compares On-Demand IaaS, Reserved IaaS (40% off), PaaS, SaaS, and 36-month amortised On-Premise with compute, storage, and transfer separated.",
+    title: "Compare monthly bills",
+    desc: "Compare five options, including running your own servers. See what you pay for compute, storage and data transfer.",
     href: "/cost-comparison",
   },
   {
-    title: "24-Hour Elasticity Simulator",
-    desc: "Models 70% target utilisation, minimum 1 instance, and the 1-hour PaaS scale-up delay to surface SLA breach hours and dynamic scaling savings.",
+    title: "Test a traffic spike",
+    desc: "See which hours run short of capacity while new instances start up.",
     href: "/simulator",
   },
   {
-    title: "Private Scenarios & Side-by-Side Comparison",
-    desc: "Save full calculation snapshots to your account, compare any two workloads, export PDF reports, or share revocable read-only links.",
+    title: "Compare saved plans",
+    desc: "Put two workloads side by side, export a PDF or share a read-only link you can revoke.",
     href: "/scenarios",
   },
   {
-    title: "Break-Even & Mixed Capacity Optimizer",
-    desc: "Tracks when On-Premise hardware breaks even over 48 months and finds the cheapest mix of Reserved base and On-Demand peak VMs.",
+    title: "Find your break-even point",
+    desc: "See when buying hardware pays off and how much capacity to reserve for everyday traffic.",
     href: "/cost-comparison",
   },
   {
-    title: "CloudWise AI & Workload Proposal Parser",
-    desc: "Describe your workload in plain English to generate a validated proposal for review, or ask CloudWise AI grounded questions.",
+    title: "Describe your workload",
+    desc: "Start with a plain-English description. Review the suggested inputs before applying them.",
     href: "/assistant",
   },
 ];
@@ -52,49 +52,6 @@ const SHOWCASE_TABS = [
   { id: "costs", label: "Cost Engine" },
   { id: "elastic", label: "Elasticity" },
 ] as const;
-
-function RevealSection({
-  id,
-  className = "",
-  children,
-}: {
-  id?: string;
-  className?: string;
-  children: React.ReactNode;
-}) {
-  const ref = useRef<HTMLElement | null>(null);
-  const [revealed, setRevealed] = useState(false);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || typeof IntersectionObserver === "undefined") {
-      Promise.resolve().then(() => setRevealed(true));
-      return;
-    }
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0]?.isIntersecting) {
-          setRevealed(true);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.08, rootMargin: "0px 0px -30px 0px" },
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-
-  return (
-    <section
-      id={id}
-      ref={ref}
-      style={{ contentVisibility: "auto", containIntrinsicSize: "460px" }}
-      className={`reveal-section ${revealed ? "is-revealed" : ""} ${className}`}
-    >
-      {children}
-    </section>
-  );
-}
 
 export default function LandingPage() {
   const { workload, estimate } = useWorkload();
@@ -144,7 +101,7 @@ export default function LandingPage() {
 
       <main className="relative z-10 flex-1 w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8">
         {/* Hero */}
-        <section className="pt-14 pb-20 grid grid-cols-1 lg:grid-cols-[1.04fr_1.06fr] gap-12 items-center">
+        <section className="cw-intro pt-14 pb-20 grid grid-cols-1 lg:grid-cols-[1.04fr_1.06fr] gap-12 items-center">
           <div className="hero-stagger">
             <h1
               className="font-medium text-[var(--text-primary)] tracking-[-0.03em] leading-[1.08]"
@@ -254,7 +211,7 @@ export default function LandingPage() {
                   className="inline-flex items-center gap-1 text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)] underline underline-offset-4"
                   href="/simulator"
                 >
-                  {sim.slaBreachHours24h} breach hours · Test pre-scaling
+                  {sim.slaBreachHours24h} breach {sim.slaBreachHours24h === 1 ? "hour" : "hours"} · Test pre-scaling
                   <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
               </div>
@@ -263,17 +220,16 @@ export default function LandingPage() {
         </section>
 
         {/* Capabilities Index (Editorial 2-column layout without icon-tile stacks) */}
-        <RevealSection id="features" className="py-16 border-t border-[var(--border-hairline)]">
-          <div className="max-w-2xl mb-10">
+        <section id="features" className="py-16 border-t border-[var(--border-hairline)]">
+          <div className="cw-rise max-w-2xl mb-10">
             <h2
               className="font-medium text-[var(--text-primary)] tracking-[-0.025em] leading-[1.18]"
               style={{ fontSize: "var(--type-page)" }}
             >
-              Built on transparent cloud economics
+              What will your workload cost?
             </h2>
             <p className="mt-3 text-base text-[var(--text-secondary)] leading-[1.6] text-pretty">
-              Every recommendation and monthly figure is calculated from the
-              central rate card with explicit assumptions.
+              Explore the trade-offs using the simulated ABES rate card.
             </p>
           </div>
 
@@ -282,7 +238,7 @@ export default function LandingPage() {
               <Link
                 key={item.title}
                 href={item.href}
-                className="group py-6 border-t border-[var(--border-hairline)] flex flex-col justify-between gap-2 transition-colors"
+                className="cw-feature group py-6 border-t border-[var(--border-hairline)] flex flex-col justify-between gap-2 transition-colors"
               >
                 <div className="flex items-center justify-between gap-4">
                   <h3
@@ -299,19 +255,19 @@ export default function LandingPage() {
               </Link>
             ))}
           </div>
-        </RevealSection>
+        </section>
 
         {/* Interactive Showcase */}
-        <RevealSection id="showcase" className="py-16">
+        <section id="showcase" className="py-16">
           <div
             ref={showcaseRef}
             onMouseMove={handleShowcaseMove}
             onMouseLeave={handleShowcaseLeave}
-            className="glass-card glass-card--panel transition-transform duration-200"
+            className="cw-showcase glass-card glass-card--panel transition-transform duration-200"
           >
             <div className="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-[var(--border-hairline)]">
               <div className="text-sm font-medium text-[var(--text-secondary)]">
-                Calculation Engine Scope
+                Inside the estimate
               </div>
 
               <LiquidGlassTabs
@@ -329,7 +285,7 @@ export default function LandingPage() {
               </Link>
             </div>
 
-            <div className="pt-6 grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div key={showcaseTab} className="cw-tab-content pt-6 grid grid-cols-1 md:grid-cols-3 gap-6">
               {showcaseTab === "overview" && (
                 <>
                   <div>
@@ -443,21 +399,20 @@ export default function LandingPage() {
               )}
             </div>
           </div>
-        </RevealSection>
+        </section>
 
         {/* Infrastructure Artwork & 3-Step Workflow */}
-        <RevealSection id="how-it-works" className="py-16 space-y-12 border-t border-[var(--border-hairline)]">
+        <section id="how-it-works" className="py-16 space-y-12 border-t border-[var(--border-hairline)]">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-            <div className="lg:col-span-6 space-y-4">
+            <div className="cw-rise lg:col-span-6 space-y-4">
               <h2
                 className="font-medium text-[var(--text-primary)] tracking-[-0.025em] leading-[1.18]"
                 style={{ fontSize: "var(--type-page)" }}
               >
-                Model capacity, cost, and scale-up lag before deploying
+                Will your plan keep up at peak hours?
               </h2>
               <p className="text-base text-[var(--text-secondary)] leading-[1.6] max-w-[54ch] text-pretty">
-                CloudWise simulates the ABES rate card across IaaS, PaaS, SaaS,
-                and On-Premise hardware without provisioning live cloud resources.
+                Compare a fixed number of servers with a plan that scales as traffic changes. See the cost of starting extra capacity before a rush.
               </p>
               <div className="pt-2 flex flex-wrap gap-3">
                 <Link
@@ -476,7 +431,7 @@ export default function LandingPage() {
               onPointerMove={handleArtworkMove}
               onPointerLeave={handleArtworkLeave}
             >
-              <div className="overflow-hidden rounded-[20px] border border-[var(--border-glass)] bg-[var(--surface-input)]">
+              <div className="cw-art overflow-hidden rounded-[20px] border border-[var(--border-glass)] bg-[var(--surface-input)]">
                 <div
                   ref={artworkRef}
                   className="transition-transform duration-200 will-change-transform"
@@ -487,7 +442,7 @@ export default function LandingPage() {
                     width={1536}
                     height={1024}
                     loading="eager"
-                    className="w-full h-auto object-cover"
+                    className="cw-art-image w-full h-auto object-cover"
                     sizes="(max-width: 1024px) 100vw, 45vw"
                   />
                 </div>
@@ -513,7 +468,7 @@ export default function LandingPage() {
                 desc: "Store scenarios in Supabase PostgreSQL, compare any two side by side, and export PDF reports.",
               },
             ].map((item) => (
-              <div key={item.step} className="space-y-2">
+              <div key={item.step} className="cw-step space-y-2">
                 <div className="text-sm font-medium tabular-nums text-[var(--text-muted)]">
                   {item.step}
                 </div>
@@ -529,11 +484,11 @@ export default function LandingPage() {
               </div>
             ))}
           </div>
-        </RevealSection>
+        </section>
 
         {/* Final CTA */}
-        <RevealSection className="py-12">
-          <div className="border-t border-[var(--border-hairline)] pt-12 flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <section className="py-12">
+          <div className="cw-rise border-t border-[var(--border-hairline)] pt-12 flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div>
               <h2
                 className="font-medium text-[var(--text-primary)] tracking-[-0.025em]"
@@ -542,7 +497,7 @@ export default function LandingPage() {
                 Ready to size your cloud architecture?
               </h2>
               <p className="mt-2 text-base text-[var(--text-secondary)] max-w-[54ch] text-pretty">
-                All calculations run statelessly on simulated ABES Cloud rates.
+                Explore a sample workload or enter your own traffic. No servers are provisioned.
               </p>
             </div>
             <div className="flex flex-wrap gap-3 shrink-0">
@@ -554,7 +509,7 @@ export default function LandingPage() {
               </Link>
             </div>
           </div>
-        </RevealSection>
+        </section>
       </main>
 
       <SiteFooter />
