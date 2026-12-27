@@ -17,8 +17,8 @@
 - [x] `npm audit --omit=dev` — **0 vulnerabilities**
 
 ## C. Remaining Manual Actions Before Final Freeze
-- [ ] Confirm official university roll number (`2500321540200`) and replace `YOUR_NAME` / `YOUR_ROLL_NUMBER` in `README.md`
-- [ ] Update `README.md` Sections 3, 4, 6, 7, 8 (Groq AI docs, live Vercel/GitHub URLs, complete AI declaration)
+- [ ] Confirm official university roll number (`2500321540200`) and replace `PENDING_CONFIRMATION` in `README.md`
+- [x] Update `README.md` Sections 3, 4, 6, 7, 8 (Groq AI docs, live Vercel/GitHub URLs, complete AI declaration)
 - [ ] Record 2–3 minute demo walkthrough video following `docs/DEMO_SCRIPT.md` and add URL to `README.md` Section 7
 - [ ] Complete 1 manual browser run of Google OAuth → `/workload` AI proposal → `/assistant` → `/scenarios` share/revoke → `Sign out` on `https://cloudwise-livid.vercel.app/`
-- [ ] Commit & push final changes (including `next/dynamic` Recharts split & updated docs) and verify final Vercel deployment `/health` before the hackathon deadline
+- [x] Commit & push Phase J/K changes and verify Vercel deployment `/health` (`04750f9` deployed)
