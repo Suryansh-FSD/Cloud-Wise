@@ -67,6 +67,8 @@ const GROQ_PARSE_JSON_SCHEMA = {
           workloadType: { type: "string", enum: [...WORKLOAD_TYPES] },
           trafficCurve: {
             type: "array",
+            description:
+              "Exactly 24 non-negative integers representing req/s for hours 00:00 through 23:00",
             items: { type: "integer" },
           },
           storageGb: { type: "number" },

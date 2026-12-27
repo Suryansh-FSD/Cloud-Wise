@@ -64,20 +64,18 @@ export async function callGroqStructured<T>(options: {
           role: "system",
           content: strictSchema
             ? options.systemPrompt
-            : `${options.systemPrompt} Respond with valid JSON only matching the exact schema.`,
+            : `${options.systemPrompt} Respond with valid JSON matching the exact schema structure and required fields.`,
         },
         { role: "user", content: options.userPrompt },
       ],
-      response_format: strictSchema
-        ? {
-            type: "json_schema",
-            json_schema: {
-              name: options.jsonSchema.name,
-              strict: true,
-              schema: options.jsonSchema.schema,
-            },
-          }
-        : { type: "json_object" },
+      response_format: {
+        type: "json_schema",
+        json_schema: {
+          name: options.jsonSchema.name,
+          strict: strictSchema,
+          schema: options.jsonSchema.schema,
+        },
+      },
     };
     if (isGptOss) {
       body.reasoning_effort = "low";
