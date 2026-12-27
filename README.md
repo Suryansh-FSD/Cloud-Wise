@@ -3,10 +3,11 @@
 ## 1. Project Overview
 
 - **Project Name:** CloudWise
-- **Your Name:** `YOUR_NAME` (set via `ABES_STUDENT_NAME`)
-- **Roll Number:** `YOUR_ROLL_NUMBER` (set via `ABES_ROLL_NO`)
-- **Problem Chosen:** Problem 2 — Intelligent Cloud Service-Model & Cost Advisor
-- **Summary (≤ 15 words):** Deterministic cloud model advisor, 5-way ABES cost engine, and 24-hour elasticity simulator.
+- **Student Name:** Suryansh Dixit
+- **College & Department:** ABES Engineering College, Ghaziabad — CSE Data Science
+- **Roll Number:** `PENDING_CONFIRMATION` *(verify official roll number before final freeze; `/health` currently reads `ABES_ROLL_NO` from environment configuration)*
+- **Problem Chosen:** ABES Cloud Hackathon 2026 — Problem 2
+- **Summary:** Deterministic cloud model advisor, 5-way ABES cost engine, elasticity simulator, and AI assistant.
 
 ---
 
@@ -46,86 +47,118 @@ All official ABES Cloud Hackathon 2026 Problem 2 parameters and rate-card values
 
 ![CloudWise Architecture Diagram](docs/architecture-diagram.png)
 
-- **Frontend:** Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4, Recharts, Lucide React — targets **Vercel Hobby** (edge/CDN + serverless SSR). **Service Model: PaaS** (managed build, deployment, TLS, and scaling without OS management).
-- **Backend API:** Next.js Route Handlers (`POST /api/estimate`, `GET /health`, `/api/scenarios/*`, `POST /api/parse-workload`) with Zod server-side validation — designed as stateless serverless functions on **Vercel Hobby**. **Service Model: PaaS / FaaS**.
-- **Data layer** — Supabase PostgreSQL (managed PaaS) and Supabase Auth. The Next.js API verifies the session, runs Drizzle queries through postgres.js and sets a limited role inside each transaction. Row-level security isolates owners.
-- **Storage & Exports:** Workload scenarios and calculated snapshots are persisted in Supabase PostgreSQL (`scenarios` table). Client-side PDF reports are generated on-demand via `jsPDF` with zero server disk state.
+- **Frontend (Vercel Hobby — PaaS):** Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4, Liquid Glass UI, dynamically imported Recharts (`next/dynamic`), Lucide React, and client-side `jsPDF` export.
+- **Serverless API Layer (Vercel Hobby — PaaS / FaaS):** Stateless Next.js Route Handlers with Zod validation, same-origin checks, and server-only credentials (`/api/estimate`, `/api/scenarios`, `/api/scenarios/[id]`, `/api/parse-workload`, `/api/ai/assistant`, `/health`).
+- **Identity & Auth:** Supabase Auth (`@supabase/ssr`) with Email/Password and Google OAuth PKCE (`/auth/callback` with open-redirect protection) and session cookie refresh in `src/proxy.ts`.
+- **Database & RLS:** Supabase PostgreSQL accessed via Drizzle ORM + `postgres.js` (`prepare: false`) over the IPv4 Transaction Pooler (port `6543`). Each authenticated scenario query runs inside a transaction scoped to restricted role `cloudwise_app` with PostgreSQL Row-Level Security (`own_scenarios` and revocable `read_link`).
+- **Simulated ABES Domain:** All cloud prices, scaling events, SLA breaches, break-even curves, and mixed plans are pure deterministic TypeScript simulations (`src/lib/*`) using `src/config/cloud-config.ts`. Zero real AWS, Azure, GCP, or paid cloud resources are provisioned.
+- **Optional External AI (Groq Free Tier):** `POST /api/parse-workload` and `POST /api/ai/assistant` call Groq (`openai/gpt-oss-20b`) with strict JSON Schema structured outputs grounded strictly in `evaluateWorkload()` outputs, protected by durable PostgreSQL rate limiting (`cloudwise.ai_rate_limits`) and automatic rule-based fallback. See [`docs/AI_ASSISTANT.md`](docs/AI_ASSISTANT.md).
 
 ---
 
 ## 4. Proof of Zero Cost
 
-- **Vercel Hobby** for the student frontend and API.
-- **Supabase Free** for PostgreSQL and Auth.
-- **GitHub Free:** Source code hosting.
-- **Hugging Face Inference (Optional Bonus D):** Optional free-tier API with automatic deterministic fallback when no token is provided.
-- **Student action before submission** — Confirm the active plans in the dashboards. Only after verifying, state that no card was entered and no paid plan was started. ABES estimates are fictional.
+- **Vercel Hobby:** Free tier for frontend & serverless API routes (no credit card / no paid plan).
+- **Supabase Free:** Free tier for PostgreSQL database and Authentication.
+- **GitHub Free:** Public source repository and GitHub Actions CI.
+- **Groq Free Tier:** Optional free-tier API (`GROQ_API_KEY`, `GROQ_MODEL=openai/gpt-oss-20b`) without payment method; all core CloudWise features continue working via deterministic fallback if the key is absent or quota is exhausted.
+- **Note:** Confirm active plans in Vercel, Supabase, and Groq dashboards before final submission. All ABES Cloud prices are fictional simulations.
 
 ---
 
 ## 5. Scaling to 800 Users
 
-If **800 ABES students** use CloudWise simultaneously:
-1. **Likely bottlenecks, pending a load test**
-   - Simultaneous saves may queue at the database pool. A burst of logins could reach auth limits first.
-2. **How CloudWise handles it:**
-   - **Stateless Serverless Compute:** Vercel Hobby horizontally scales stateless Next.js Route Handlers per request; static pages are served directly from Vercel's global CDN.
-   - **Pooling** — Use the Supabase transaction pooler and one connection per warm runtime. Queries can still queue. Test reads and writes separately before claiming capacity for 800 concurrent users.
-   - **Graceful Degradation:** `/health` remains operational even if the database is temporarily unreachable, and Bonus D automatically falls back to the local deterministic parser if external inference is rate-limited.
+If **800 ABES students** access CloudWise simultaneously:
+1. **Expected Bottlenecks (Unmeasured at 800-user load):**
+   - Concurrent sign-in bursts may hit Supabase Free Auth rate limits first.
+   - Simultaneous scenario writes may queue at the PostgreSQL Transaction Pooler (`port 6543`).
+   - Burst AI queries may hit Groq Free Tier limits (~30 RPM / ~8,000 TPM per model) or CloudWise's per-user durable rate limit (15 requests / 10 min).
+2. **Architectural Mitigations:**
+   - **Stateless Compute:** `/api/estimate` and all calculators run pure CPU math on Vercel serverless functions without touching the database.
+   - **Static & CDN Caching:** Landing and documentation routes are served from Vercel's global CDN.
+   - **Pooler Discipline & Graceful Fallback:** `postgres.js` uses `prepare: false` with a single connection per runtime, `/health` reports DB status cleanly if unreachable, and `/api/parse-workload` + `/api/ai/assistant` fall back to deterministic rule-based responses when Groq is rate-limited.
 
 ---
 
-## 6. Setup and API
+## 6. Setup and API Documentation
 
-### Local Setup
+### Local Setup & Migrations
 
 ```bash
 npm ci
 cp .env.example .env.local
-# Follow docs/SUPABASE_SETUP.md to enable accounts and cloud saves.
-# Without credentials estimates, comparisons of plans, simulation and PDF export still work.
+# Configure Supabase (docs/SUPABASE_SETUP.md) and optional Groq keys in .env.local
 npm run dev
 ```
 
+Apply database migrations in order against your Supabase project (`supabase/migrations/001_cloudwise.sql`, then `supabase/migrations/002_ai_rate_limits.sql`).
+
 ### Environment Variables (`.env.example`)
 
-- `DATABASE_URL` — server-only Supabase transaction pooler URI
-- `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` — public project settings
+- `NEXT_PUBLIC_SUPABASE_URL` — Public Supabase project URL
+- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` — Public Supabase publishable key (`sb_publishable_...`)
+- `DATABASE_URL` — Server-only Supabase Transaction Pooler URI (`port 6543`)
 - `ABES_ROLL_NO` — Student roll number returned by `GET /health`
 - `ABES_STUDENT_NAME` — Student name
-- `HUGGINGFACE_API_TOKEN` — Optional free-tier HF token for Bonus D
+- `GROQ_API_KEY` — Server-only Groq free-tier API key (optional)
+- `GROQ_MODEL` — Server-only Groq model ID (default: `openai/gpt-oss-20b`)
+
+### Testing & Deployment
+
+```bash
+npm run typecheck   # TypeScript check
+npm run lint        # ESLint
+npm test            # Vitest unit, AI, and PGlite RLS privacy tests
+npm run build       # Production Next.js build
+npm run test:e2e    # Playwright E2E and motion regression suite
+```
+
+Deploy to Vercel Hobby via GitHub integration (`main` branch) with all production environment variables configured in Vercel Project Settings (`Production` & `Preview`), and add `https://cloudwise-livid.vercel.app/auth/callback` to Supabase Auth Redirect URLs.
 
 ### API Endpoints
 
-| Method | Endpoint | Description |
-|---|---|---|
-| `GET` | `/health` | Returns `roll_no`, `problem: 2`, real Git `commit` SHA, and DB status |
-| `POST` | `/api/estimate` | Validates workload JSON and returns recommendation, 5-way costs, 24h elasticity, break-even, and mixed plan |
-| `GET` | `/api/scenarios` | Lists only the signed-in owner’s saved scenarios |
-| `POST` | `/api/scenarios` | Validates, computes, and persists a named scenario |
-| `GET` | `/api/scenarios/[id]` | Owner UUID or revocable read-only share UUID |
-| `PATCH` | `/api/scenarios/[id]` | Owner can update name or workload or set shared to true or false |
-| `DELETE` | `/api/scenarios/[id]` | Deletes a saved scenario |
-| `POST` | `/api/parse-workload` | Converts plain English description into structured workload JSON |
+| Method | Endpoint | Auth | Description |
+|---|---|---|---|
+| `GET` | `/health` | Public | Returns `roll_no`, `problem: 2`, Git `commit` SHA, and DB connectivity |
+| `POST` | `/api/estimate` | Public | Validates workload JSON and returns recommendation, 5-way costs, 24h elasticity, break-even, and mixed plan |
+| `GET` / `POST` | `/api/scenarios` | Required | Lists or saves the signed-in owner's scenarios (server-recalculated) |
+| `GET` / `PATCH` / `DELETE` | `/api/scenarios/[id]` | Owner / Share UUID | Reads (owner or active `shareId`), updates/toggles sharing, or deletes |
+| `POST` | `/api/parse-workload` | Optional | Parses plain English into a validated workload proposal (Groq AI when signed in + key set, else deterministic fallback) |
+| `POST` | `/api/ai/assistant` | Required | Context-aware CloudWise AI grounded in deterministic engine outputs (`401` if unauthenticated, `429` if rate-limited) |
+| `GET` | `/auth/callback` | Public | Supabase PKCE OAuth callback with open-redirect protection |
+
+### Example Request & Error Responses
+
+```bash
+# Valid estimate
+curl -X POST https://cloudwise-livid.vercel.app/api/estimate \
+  -H 'Content-Type: application/json' \
+  -d '{"workloadName":"Results day","users":800,"workloadType":"College ERP","storageGb":100,"dataOutGb":50,"osControlRequired":false,"campusDataRequired":true,"trafficCurve":[10,10,10,10,10,10,10,10,10,10,300,10,10,10,10,10,10,10,10,10,10,10,10,10]}'
+```
+
+Error responses:
+- `400 Bad Request`: `{"error":"Validation failed","details":[...]}` or `{"error":"Invalid ID"}`
+- `401 Unauthorized`: `{"error":"Authentication required. Sign in on /account to use CloudWise AI."}`
+- `403 Forbidden`: `{"error":"Cross-origin request rejected."}`
+- `429 Too Many Requests`: `{"error":"AI rate limit exceeded...","retryAfterSeconds":...}` (with `Retry-After` header)
 
 ---
 
-### Try an estimate
-```bash
-curl -X POST http://localhost:3000/api/estimate -H 'Content-Type: application/json' -d '{"workloadName":"Results day","users":800,"workloadType":"College ERP","storageGb":100,"dataOutGb":50,"osControlRequired":false,"campusDataRequired":true,"trafficCurve":[10,10,10,10,10,10,10,10,10,10,300,10,10,10,10,10,10,10,10,10,10,10,10,10]}'
-```
-Response keys include `valid`, `workload`, `recommendation`, `costComparison`, `elasticity`, `breakEven` and `mixedPlan`. Invalid JSON and workloads return 400. For a private save POST a name and this workload as `{name, workload}` using the signed-in session. The parser accepts `{description}`. Leave the optional HF token blank for local parsing.
-
-### Reading the simulation
-The representative day repeats across midnight. With immediate scale-down, reactive capacity equals the smaller of current and prior-hour need. Billing starts on availability. The target is 70% of raw throughput. Headroom can handle a target miss, so an SLA breach here means physical capacity was exceeded. Assuming constant load within each hour, multiply the hourly rate shortfall by 3,600 for missed requests. Pre-scaling uses an ideal forecast and requests capacity one hour early. This comparison is an upper bound on the benefit of scheduling. The fixed price and mixed plan use the same selected VM size. The mixed plan assumes on-demand capacity is available as planned.
-
 ## 7. Important Links
 
-- **Live Application:** `TBD — deploy to Vercel Hobby`
-- **Health Endpoint:** `TBD — <live-url>/health`
-- **GitHub Repository:** `TBD — push to your GitHub repository`
-- **Demo Video:** `TBD — record 2–3 minute walkthrough`
+- **Live Application:** https://cloudwise-livid.vercel.app/
+- **Health Endpoint:** https://cloudwise-livid.vercel.app/health
+- **GitHub Repository:** https://github.com/Suryansh-FSD/Cloud-Wise
+- **Architecture Diagram:** [`docs/architecture-diagram.png`](docs/architecture-diagram.png) · [`docs/architecture-diagram.pdf`](docs/architecture-diagram.pdf)
+- **Demo Video:** `Pending — walkthrough script ready at docs/DEMO_SCRIPT.md`
+
+---
 
 ## 8. Declaration
 
-Complete your individual declaration after review. Disclose Antigravity for initial implementation and ChatGPT/Codex for the Supabase migration, simulator, reporting and tests. Include any other tools actually used.
+I declare that this project, **CloudWise**, is my individual submission for **ABES Cloud Hackathon 2026 — Problem 2**. AI coding and language tools used during development and runtime are transparently disclosed below:
+- **Google Antigravity:** Used for full-stack Next.js implementation, Liquid Glass UI unification, Groq AI integration, Playwright E2E testing, and production auditing.
+- **OpenAI ChatGPT / Codex:** Used for architecture review, Supabase RLS/pooler hardening, elasticity specification alignment, scroll-motion refinements, and QA orchestration.
+- **Groq API (`openai/gpt-oss-20b` Free Tier):** Used optionally at runtime in `/api/parse-workload` and `/api/ai/assistant` with strict schema validation and deterministic fallback.
+
+All ABES Cloud pricing, calculations, and architecture rules are deterministically implemented and verified by automated unit and end-to-end tests.

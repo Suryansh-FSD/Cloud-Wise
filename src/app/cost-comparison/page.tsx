@@ -164,11 +164,15 @@ export default function CostComparisonPage() {
                 />
                 <YAxis tick={{ fill: "#71717A", fontSize: 11 }} />
                 <Tooltip
+                  cursor={{ fill: "var(--bg-hover)" }}
                   contentStyle={{
                     backgroundColor: "var(--surface-dialog)",
                     borderColor: "var(--border-panel)",
                     borderRadius: "12px",
+                    color: "var(--text-primary)",
                   }}
+                  labelStyle={{ color: "var(--text-primary)", fontWeight: 500, marginBottom: 4 }}
+                  itemStyle={{ color: "var(--text-secondary)" }}
                 />
                 <Legend />
                 <Bar
@@ -227,11 +231,15 @@ export default function CostComparisonPage() {
                 />
                 <YAxis tick={{ fill: "#71717A", fontSize: 11 }} />
                 <Tooltip
+                  cursor={{ stroke: "var(--border-strong)", strokeWidth: 1 }}
                   contentStyle={{
                     backgroundColor: "var(--surface-dialog)",
                     borderColor: "var(--border-panel)",
                     borderRadius: "12px",
+                    color: "var(--text-primary)",
                   }}
+                  labelStyle={{ color: "var(--text-primary)", fontWeight: 500, marginBottom: 4 }}
+                  itemStyle={{ color: "var(--text-secondary)" }}
                 />
                 <Legend />
                 <Line

@@ -1,26 +1,25 @@
 # CloudWise — 2–3 Minute Demo Video Script
 
-## 0:00 – 0:25 | Problem & Landing Page (`/`)
-- Open `/` and introduce CloudWise for ABES Cloud Hackathon 2026 (Problem 2).
-- Highlight the goal: helping startups and ABES incubation-cell teams choose IaaS/PaaS/SaaS and Public/Private/Hybrid/Community using the official ABES rate card.
+## 0:00 – 0:25 | Landing Page & Live Preview (`/`)
+- Open `https://cloudwise-livid.vercel.app/` and introduce **CloudWise** (ABES Cloud Hackathon 2026 — Problem 2).
+- Demonstrate the interactive **24-hour demand preview** card on the hero (scrubbing/keyboard navigation across hours) and scroll briefly to show the transparent capabilities and Liquid Glass dark/light theme toggle.
 
-## 0:25 – 0:55 | Workload Configurator (`/workload`)
+## 0:25 – 0:55 | Workload Configurator & AI Proposal (`/workload`)
 - Select the **Food Delivery** template (showing 24 populated hourly traffic values).
-- Demonstrate the **Plain English Assistant** (Bonus D) and edit a spike hour manually to show live traffic preview updates.
-- Click **Apply & Recalculate**.
+- Enter a plain-English description into the **Workload Assistant**, click **Propose Workload**, highlight the inferred assumptions and explicit **Approve & Apply Proposal** control, and click **Apply & Recalculate**.
 
 ## 0:55 – 1:25 | Cloud Recommendation & How We Decide (`/recommendation`, `/how-we-decide`)
-- Show the deterministic Service Model and Deployment Model cards, including input factors, advantages, limitations, and why alternatives were not selected.
-- Briefly open `/how-we-decide` to show the transparent rules and central `cloud-config.ts` rate card.
+- Show the deterministic **Service Model** (`IaaS`/`PaaS`/`SaaS`) and **Deployment Model** (`Public`/`Private`/`Hybrid`/`Community`) cards with beginner-friendly tooltips.
+- Open `/how-we-decide` to show every rule and the central `src/config/cloud-config.ts` ABES rate card.
 
-## 1:25 – 2:00 | Monthly Cost Comparison & Break-Even (`/cost-comparison`)
-- Show all 5 monthly cost options with Compute, Storage (₹2/GB), and Egress (₹5/GB) broken out.
-- Point out the Cheapest Option badge, the **On-Premise Break-Even chart** (Bonus A), and the **Mixed Reserved + On-Demand optimizer** (Bonus B).
+## 1:25 – 2:00 | Monthly Cost Comparison & Bonus Optimizers (`/cost-comparison`)
+- Show all 5 monthly options with **Compute**, **Storage (₹2/GB)**, and **Egress (₹5/GB)** separated.
+- Highlight the **On-Premise 48-month Break-Even** chart (Bonus A) and **Mixed Reserved + On-Demand IaaS** optimizer (Bonus B).
 
-## 2:00 – 2:35 | 24-Hour Elasticity Simulator (`/simulator`)
-- Move the interactive traffic surge slider to 1.5×.
-- Point out how the **1-hour scale-up delay** causes **SLA breach hours** on sudden spikes, while dynamic scaling saves money and reduces over-provisioning waste.
+## 2:00 – 2:30 | 24-Hour Elasticity Simulator (`/simulator`)
+- Move the **Traffic Surge Multiplier** slider to `1.5×` and toggle **Reactive (+1/hr)** vs **Pre-scale (Theoretical)**.
+- Point out physical **SLA breach hours**, target-utilisation misses, and monthly elastic savings.
 
-## 2:35 – 3:00 | CloudWise AI, Supabase Persistence, Sharing, PDF & Health (`/assistant`, `/scenarios`, `/compare`, `/api-docs`)
-- Open **CloudWise AI** (`/assistant`), show the external Groq AI disclosure & grounded active metrics, and ask a question about SLA breaches or cost trade-offs.
-- Sign in with Google OAuth on `/account`, save the scenario to Supabase PostgreSQL, enable a read-only share link, open `/scenario/[id]`, download the **PDF Report** (Bonus C), compare two scenarios on `/compare`, and run `GET /health` on `/api-docs`.
+## 2:30 – 3:00 | CloudWise AI, Scenarios, PDF & Health (`/assistant`, `/scenarios`, `/api-docs`)
+- Open **CloudWise AI** (`/assistant`), show the external Groq AI disclosure & grounded metrics, and ask an architecture/scaling question.
+- Open `/scenarios`, view a saved scenario (`/scenario/[id]`), toggle a revocable share link, download the **PDF Report** (Bonus C), compare two scenarios on `/compare`, and verify `GET /health` on `/api-docs`.

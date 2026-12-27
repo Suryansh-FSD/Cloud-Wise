@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import "@fontsource/google-sans/400.css";
 import "@fontsource/google-sans/500.css";
 import "@fontsource/google-sans/600.css";
-import "@fontsource/google-sans/700.css";
 import { ThemeProvider } from "@/context/ThemeContext";
 import { WorkloadProvider } from "@/context/WorkloadContext";
 import "./globals.css";

@@ -2,7 +2,6 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { createBrowserClient } from "@supabase/ssr";
 import {
   AlertCircle,
   Compass,
@@ -19,8 +18,6 @@ import type { AssistantReply } from "@/lib/ai/fallback";
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-const browserClient =
-  supabaseUrl && supabaseKey ? createBrowserClient(supabaseUrl, supabaseKey) : null;
 
 interface ChatMessage {
   id: string;
@@ -50,7 +47,8 @@ export default function AssistantPage() {
 
   useEffect(() => {
     let active = true;
-    if (!browserClient) {
+    let unsubscribe: (() => void) | undefined;
+    if (!supabaseUrl || !supabaseKey) {
       Promise.resolve().then(() => {
         if (active) setSignedIn(false);
       });
@@ -58,15 +56,20 @@ export default function AssistantPage() {
         active = false;
       };
     }
-    browserClient.auth.getUser().then(({ data }) => {
-      if (active) setSignedIn(Boolean(data.user));
-    });
-    const { data: sub } = browserClient.auth.onAuthStateChange((_, session) => {
-      if (active) setSignedIn(Boolean(session?.user));
+    import("@supabase/ssr").then(({ createBrowserClient }) => {
+      if (!active) return;
+      const client = createBrowserClient(supabaseUrl, supabaseKey);
+      client.auth.getSession().then(({ data }) => {
+        if (active) setSignedIn(Boolean(data.session?.user));
+      });
+      const { data: sub } = client.auth.onAuthStateChange((_, session) => {
+        if (active) setSignedIn(Boolean(session?.user));
+      });
+      unsubscribe = () => sub.subscription.unsubscribe();
     });
     return () => {
       active = false;
-      sub.subscription.unsubscribe();
+      unsubscribe?.();
     };
   }, []);
 

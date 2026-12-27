@@ -39,12 +39,15 @@ export function DashboardCostBarChart({
         />
         <YAxis tick={{ fill: axisFill, fontSize: 12 }} />
         <Tooltip
+          cursor={{ fill: "var(--bg-hover)" }}
           contentStyle={{
             backgroundColor: "var(--surface-dialog)",
             borderColor: "var(--border-panel)",
             borderRadius: "12px",
             color: "var(--text-primary)",
           }}
+          labelStyle={{ color: "var(--text-primary)", fontWeight: 500, marginBottom: 4 }}
+          itemStyle={{ color: "var(--text-secondary)" }}
           formatter={(value) => [
             `₹${Number(value).toLocaleString("en-IN")}`,
             "Monthly Total",
@@ -86,12 +89,15 @@ export function DashboardElasticAreaChart({
         <XAxis dataKey="hourLabel" tick={{ fill: axisFill, fontSize: 12 }} />
         <YAxis allowDecimals={false} tick={{ fill: axisFill, fontSize: 12 }} />
         <Tooltip
+          cursor={{ stroke: "var(--border-strong)", strokeWidth: 1 }}
           contentStyle={{
             backgroundColor: "var(--surface-dialog)",
             borderColor: "var(--border-panel)",
             borderRadius: "12px",
             color: "var(--text-primary)",
           }}
+          labelStyle={{ color: "var(--text-primary)", fontWeight: 500, marginBottom: 4 }}
+          itemStyle={{ color: "var(--text-secondary)" }}
         />
         <Area
           type="monotone"

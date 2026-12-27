@@ -460,7 +460,7 @@ export default function LandingPage() {
               <div className="cw-art overflow-hidden rounded-[20px] border border-[var(--border-glass)] bg-[var(--surface-input)]">
                 <div
                   ref={artworkRef}
-                  className="transition-transform duration-200 will-change-transform"
+                  className="transition-transform duration-200"
                 >
                   <Image
                     src="/images/cloudwise-hero.webp"

@@ -64,3 +64,5 @@
 - [x] Phase I & J: Final Production Readiness Audit (`docs/FINAL_AUDIT.md`), Recharts `next/dynamic` code-splitting (`TBT` 521ms → 214ms on `/workload`), updated architecture diagram (`docs/architecture-diagram.png` & `.pdf`), updated `docs/*`
 - [x] Visual browser screenshot verification (`1440×900`, `900×1024`, `390×844`, `320×700` dark & light themes)
 - [ ] GitHub / Supabase / Vercel deployment (requires user's Supabase `DATABASE_URL`, `ABES_ROLL_NO`, and GitHub/Vercel credentials)
+- [x] Phase K: Performance Optimization (`next/dynamic` Recharts on `/dashboard` & `/workload`, lazy `@supabase/ssr` + `getSession()` on `/assistant`, removed unused Google Sans `700` & `will-change-transform`, `/` median Perf **91**, TBT `2583ms → 369ms`, `docs/PERFORMANCE_OPTIMIZATION.md`)
+- [ ] Phase K.1 (Deferred): Further reduce `/dashboard` TBT (`913ms` local) and `/workload` / `/assistant` LCP variance under throttled headless Lighthouse
