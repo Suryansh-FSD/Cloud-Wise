@@ -205,7 +205,7 @@ export function WorkspaceSidebar() {
       <aside
         aria-label="Workspace navigation"
         data-collapsed={collapsed ? "true" : "false"}
-        className={`hidden md:flex shrink-0 flex-col sticky top-[84px] self-start max-h-[calc(100vh-104px)] overflow-y-auto rounded-[var(--radius-panel)] border border-[var(--border-sidebar)] bg-[var(--surface-sidebar)] backdrop-blur-[28px] shadow-[var(--shadow-md)] transition-[width] duration-200 ${
+        className={`hidden md:flex shrink-0 flex-col sticky top-[96px] self-start max-h-[calc(100vh-116px)] overflow-y-auto rounded-[var(--radius-panel)] border border-[var(--border-sidebar)] bg-[var(--surface-sidebar)] backdrop-blur-[28px] shadow-[var(--shadow-md)] transition-[width] duration-200 ${
           collapsed ? "w-[64px] p-2.5" : "w-[240px] p-3.5"
         }`}
       >

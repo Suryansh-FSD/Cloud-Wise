@@ -10,20 +10,20 @@ export default function HowWeDecidePage() {
     >
       <div className="space-y-6">
         <GlassCard panel className="space-y-4">
-          <h2 className="text-base font-medium text-[var(--text-primary)]">
+          <h2 className="type-card-title">
             1. Service Model Decision Rules (IaaS vs PaaS vs SaaS)
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
             <div className="p-4 rounded-[14px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)]">
               <div className="font-medium text-[var(--text-primary)]">IaaS</div>
-              <p className="text-xs text-[var(--text-secondary)] mt-1.5 leading-relaxed">
+              <p className="text-sm text-[var(--text-secondary)] mt-1.5 leading-relaxed">
                 Selected whenever <strong>OS-level control = Yes</strong> (root
                 access, custom kernel tuning, FFmpeg/system binaries).
               </p>
             </div>
             <div className="p-4 rounded-[14px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)]">
               <div className="font-medium text-[var(--text-primary)]">SaaS</div>
-              <p className="text-xs text-[var(--text-secondary)] mt-1.5 leading-relaxed">
+              <p className="text-sm text-[var(--text-secondary)] mt-1.5 leading-relaxed">
                 Selected when OS control is not needed, workload is a
                 standardized domain (<code>College ERP</code> or{" "}
                 <code>Campus Portal</code>), peak ≤ 250 req/s, and per-user
@@ -32,7 +32,7 @@ export default function HowWeDecidePage() {
             </div>
             <div className="p-4 rounded-[14px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)]">
               <div className="font-medium text-[var(--text-primary)]">PaaS</div>
-              <p className="text-xs text-[var(--text-secondary)] mt-1.5 leading-relaxed">
+              <p className="text-sm text-[var(--text-secondary)] mt-1.5 leading-relaxed">
                 Selected when OS control is not needed and custom application
                 infrastructure is preferred (Food Delivery, E-commerce, Video
                 Streaming, or high-user portals).
@@ -42,33 +42,33 @@ export default function HowWeDecidePage() {
         </GlassCard>
 
         <GlassCard panel className="space-y-4">
-          <h2 className="text-base font-medium text-[var(--text-primary)]">
+          <h2 className="type-card-title">
             2. Deployment Model Decision Rules
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
             <div className="p-4 rounded-[14px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)]">
               <div className="font-medium text-[var(--text-primary)]">Hybrid</div>
-              <p className="text-xs text-[var(--text-secondary)] mt-1">
+              <p className="text-sm text-[var(--text-secondary)] mt-1.5 leading-relaxed">
                 Campus-only data is required AND the workload is public-facing
                 or has high burst traffic (&gt; 280 req/s or ≥ 500 GB egress).
               </p>
             </div>
             <div className="p-4 rounded-[14px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)]">
               <div className="font-medium text-[var(--text-primary)]">Private</div>
-              <p className="text-xs text-[var(--text-secondary)] mt-1">
+              <p className="text-sm text-[var(--text-secondary)] mt-1.5 leading-relaxed">
                 Campus-only data is required with bounded internal traffic.
               </p>
             </div>
             <div className="p-4 rounded-[14px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)]">
               <div className="font-medium text-[var(--text-primary)]">Community</div>
-              <p className="text-xs text-[var(--text-secondary)] mt-1">
+              <p className="text-sm text-[var(--text-secondary)] mt-1.5 leading-relaxed">
                 No campus restriction, and the workload is shared across
                 academic departments/institutions (College ERP, Campus Portal).
               </p>
             </div>
             <div className="p-4 rounded-[14px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)]">
               <div className="font-medium text-[var(--text-primary)]">Public</div>
-              <p className="text-xs text-[var(--text-secondary)] mt-1">
+              <p className="text-sm text-[var(--text-secondary)] mt-1.5 leading-relaxed">
                 No campus restriction and no shared institutional isolation
                 requirement — maximizes elasticity and pay-as-you-go agility.
               </p>
@@ -77,40 +77,40 @@ export default function HowWeDecidePage() {
         </GlassCard>
 
         <GlassCard panel className="space-y-4">
-          <h2 className="text-base font-medium text-[var(--text-primary)]">
+          <h2 className="type-card-title">
             3. Official ABES System Parameters &amp; Rate Card
           </h2>
-          <p className="text-xs text-[var(--text-secondary)]">
+          <p className="text-sm text-[var(--text-secondary)]">
             Defined centrally in <code>src/config/cloud-config.ts</code>.
           </p>
 
-          <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs">
-            <div className="p-3 rounded-[12px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)]">
-              <div className="text-[var(--text-muted)]">Target Utilisation</div>
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 text-sm">
+            <div className="p-3.5 rounded-[12px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)]">
+              <div className="type-kpi-label">Target Utilisation</div>
               <div className="tabular-nums text-base font-medium text-[var(--text-primary)] mt-1">
                 {ABES_SYSTEM_PARAMS.TARGET_UTILISATION * 100}%
               </div>
             </div>
-            <div className="p-3 rounded-[12px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)]">
-              <div className="text-[var(--text-muted)]">Min Instances</div>
+            <div className="p-3.5 rounded-[12px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)]">
+              <div className="type-kpi-label">Min Instances</div>
               <div className="tabular-nums text-base font-medium text-[var(--text-primary)] mt-1">
                 {ABES_SYSTEM_PARAMS.MIN_INSTANCES}
               </div>
             </div>
-            <div className="p-3 rounded-[12px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)]">
-              <div className="text-[var(--text-muted)]">Scale-Up Delay</div>
+            <div className="p-3.5 rounded-[12px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)]">
+              <div className="type-kpi-label">Scale-Up Delay</div>
               <div className="tabular-nums text-base font-medium text-[var(--text-primary)] mt-1">
                 {ABES_SYSTEM_PARAMS.SCALE_UP_DELAY_HOURS} hour
               </div>
             </div>
-            <div className="p-3 rounded-[12px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)]">
-              <div className="text-[var(--text-muted)]">Monthly Billing</div>
+            <div className="p-3.5 rounded-[12px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)]">
+              <div className="type-kpi-label">Monthly Billing</div>
               <div className="tabular-nums text-base font-medium text-[var(--text-primary)] mt-1">
                 {ABES_SYSTEM_PARAMS.MONTHLY_HOURS} hrs
               </div>
             </div>
-            <div className="p-3 rounded-[12px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)]">
-              <div className="text-[var(--text-muted)]">On-Prem Amortisation</div>
+            <div className="p-3.5 rounded-[12px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)]">
+              <div className="type-kpi-label">On-Prem Amortisation</div>
               <div className="tabular-nums text-base font-medium text-[var(--text-primary)] mt-1">
                 {ABES_SYSTEM_PARAMS.ON_PREM_AMORTISATION_MONTHS} mo
               </div>
@@ -118,8 +118,8 @@ export default function HowWeDecidePage() {
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="uppercase tracking-[0.05em] text-[var(--text-muted)] border-b border-[var(--border-hairline)]">
+            <table className="w-full text-left text-sm">
+              <thead className="text-xs uppercase tracking-[0.05em] text-[var(--text-muted)] border-b border-[var(--border-hairline)]">
                 <tr>
                   <th className="px-4 py-3 font-medium">Infrastructure</th>
                   <th className="px-4 py-3 text-right font-medium">Price</th>

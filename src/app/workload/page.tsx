@@ -1,17 +1,9 @@
 "use client";
 
 import React, { useState } from "react";
+import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { CheckCircle2, RotateCcw, Save, Sparkles } from "lucide-react";
-import {
-  Area,
-  AreaChart,
-  CartesianGrid,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
 import { AppShell } from "@/components/AppShell";
 import { SaveScenarioModal } from "@/components/SaveScenarioModal";
 import {
@@ -19,7 +11,19 @@ import {
   GlassCard,
   GlassInput,
   GlassSwitch,
+  LiquidGlassSkeleton,
 } from "@/components/ui/Glass";
+
+const TrafficPreviewChart = dynamic(
+  () =>
+    import("@/components/charts/TrafficPreviewChart").then(
+      (m) => m.TrafficPreviewChart,
+    ),
+  {
+    ssr: false,
+    loading: () => <LiquidGlassSkeleton className="h-[210px] w-full" />,
+  },
+);
 import {
   INPUT_LIMITS,
   WORKLOAD_TEMPLATES,
@@ -145,12 +149,13 @@ export default function WorkloadConfiguratorPage() {
         </GlassButton>
       }
     >
-      {/* Plain English Parser */}
-      <GlassCard className="mb-6">
-        <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-[var(--text-secondary)] mb-2.5">
-          <Sparkles className="w-3.5 h-3.5 text-[var(--text-primary)]" />
-          <span>Plain English Workload Assistant (Optional)</span>
-        </div>
+      <div className="space-y-6">
+        {/* Plain English Parser */}
+        <GlassCard>
+          <div className="flex items-center gap-2 type-eyebrow text-[var(--text-secondary)] mb-3">
+            <Sparkles className="w-3.5 h-3.5 text-[var(--text-primary)]" />
+            <span>Plain English Workload Assistant (Optional)</span>
+          </div>
         <div className="flex flex-col sm:flex-row gap-3">
           <div className="flex-1">
             <GlassInput
@@ -273,8 +278,8 @@ export default function WorkloadConfiguratorPage() {
       </GlassCard>
 
       {/* Template Selector */}
-      <div className="mb-6">
-        <div className="text-[11px] font-medium uppercase tracking-[0.05em] text-[var(--text-muted)] mb-3">
+      <div>
+        <div className="type-eyebrow mb-3">
           Predefined Traffic Templates
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
@@ -285,16 +290,16 @@ export default function WorkloadConfiguratorPage() {
                 key={type}
                 type="button"
                 onClick={() => applyTemplate(type)}
-                className={`glass-card !p-3.5 text-left transition-all cursor-pointer ${
+                className={`glass-card !p-4 text-left transition-all cursor-pointer ${
                   active
                     ? "!border-[var(--border-strong)] !bg-[var(--nav-active-bg)]"
                     : "hover:!border-[var(--border-panel)]"
                 }`}
               >
-                <div className="text-xs font-medium text-[var(--text-primary)]">
+                <div className="text-sm font-medium text-[var(--text-primary)]">
                   {type}
                 </div>
-                <div className="text-[13px] tabular-nums text-[var(--text-secondary)] mt-1">
+                <div className="text-xs tabular-nums text-[var(--text-secondary)] mt-1">
                   Peak {Math.max(...WORKLOAD_TEMPLATES[type].trafficCurve)} req/s
                 </div>
               </button>
@@ -306,10 +311,7 @@ export default function WorkloadConfiguratorPage() {
       <form onSubmit={handleApply} className="space-y-6">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <GlassCard panel className="lg:col-span-2 space-y-5">
-            <h2
-              className="font-medium text-[var(--text-primary)]"
-              style={{ fontSize: "var(--type-card)" }}
-            >
+            <h2 className="type-card-title">
               Workload Parameters
             </h2>
 
@@ -317,7 +319,7 @@ export default function WorkloadConfiguratorPage() {
               <div>
                 <label
                   htmlFor="wl-name"
-                  className="block text-sm text-[var(--text-secondary)] mb-1.5"
+                  className="type-field-label"
                 >
                   Workload / Application Name
                 </label>
@@ -335,7 +337,7 @@ export default function WorkloadConfiguratorPage() {
               <div>
                 <label
                   htmlFor="wl-users"
-                  className="block text-sm text-[var(--text-secondary)] mb-1.5"
+                  className="type-field-label"
                 >
                   Number of Users
                 </label>
@@ -356,7 +358,7 @@ export default function WorkloadConfiguratorPage() {
               <div>
                 <label
                   htmlFor="wl-storage"
-                  className="block text-xs text-[var(--text-secondary)] mb-1.5"
+                  className="type-field-label"
                 >
                   Storage Required (GB)
                 </label>
@@ -377,7 +379,7 @@ export default function WorkloadConfiguratorPage() {
               <div>
                 <label
                   htmlFor="wl-egress"
-                  className="block text-xs text-[var(--text-secondary)] mb-1.5"
+                  className="type-field-label"
                 >
                   Monthly Data Transfer Out (GB)
                 </label>
@@ -396,13 +398,13 @@ export default function WorkloadConfiguratorPage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-4 border-t border-[var(--border-hairline)]">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-5 border-t border-[var(--border-hairline)]">
               <div className="flex items-center justify-between gap-3">
                 <div>
-                  <div className="text-base font-medium text-[var(--text-primary)]">
+                  <div className="text-sm font-medium text-[var(--text-primary)]">
                     Requires OS-Level Control?
                   </div>
-                  <div className="text-sm text-[var(--text-secondary)] mt-0.5">
+                  <div className="text-xs text-[var(--text-secondary)] mt-0.5">
                     Root access or custom binaries
                   </div>
                 </div>
@@ -417,10 +419,10 @@ export default function WorkloadConfiguratorPage() {
 
               <div className="flex items-center justify-between gap-3 sm:pl-6 sm:border-l border-[var(--border-hairline)]">
                 <div>
-                  <div className="text-base font-medium text-[var(--text-primary)]">
+                  <div className="text-sm font-medium text-[var(--text-primary)]">
                     Must Data Remain on Campus?
                   </div>
-                  <div className="text-sm text-[var(--text-secondary)] mt-0.5">
+                  <div className="text-xs text-[var(--text-secondary)] mt-0.5">
                     Strict institutional residency
                   </div>
                 </div>
@@ -436,8 +438,8 @@ export default function WorkloadConfiguratorPage() {
           </GlassCard>
 
           <GlassCard panel className="flex flex-col">
-            <div className="flex items-center justify-between mb-3">
-              <h2 className="text-base font-medium text-[var(--text-primary)]">
+            <div className="flex items-center justify-between gap-2 mb-4">
+              <h2 className="type-card-title">
                 Traffic Preview
               </h2>
               <span className="mono-badge tabular-nums">
@@ -445,45 +447,23 @@ export default function WorkloadConfiguratorPage() {
               </span>
             </div>
             <div className="flex-1 min-h-[210px]">
-              <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={previewData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} />
-                  <XAxis
-                    dataKey="hourLabel"
-                    tick={{ fill: "#71717A", fontSize: 10 }}
-                    interval={5}
-                  />
-                  <YAxis tick={{ fill: "#71717A", fontSize: 10 }} />
-                  <Tooltip
-                    contentStyle={{
-                      backgroundColor: "var(--surface-dialog)",
-                      borderColor: "var(--border-panel)",
-                      borderRadius: "12px",
-                    }}
-                  />
-                  <Area
-                    type="monotone"
-                    dataKey="rps"
-                    name="Requests/sec"
-                    stroke={strokeColor}
-                    fill={strokeColor}
-                    fillOpacity={0.18}
-                    isAnimationActive={false}
-                  />
-                </AreaChart>
-              </ResponsiveContainer>
+              <TrafficPreviewChart
+                data={previewData}
+                strokeColor={strokeColor}
+                gridStroke={gridStroke}
+              />
             </div>
           </GlassCard>
         </div>
 
         {/* 24-Hour Editable Grid */}
         <GlassCard panel>
-          <div className="flex items-center justify-between mb-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
             <div>
-              <h2 className="text-base font-medium text-[var(--text-primary)]">
+              <h2 className="type-card-title">
                 24-Hour Traffic Curve (req/s)
               </h2>
-              <p className="text-xs text-[var(--text-secondary)]">
+              <p className="text-sm text-[var(--text-secondary)] mt-1">
                 Edit any hourly demand value manually (00:00 – 23:00).
               </p>
             </div>
@@ -576,6 +556,7 @@ export default function WorkloadConfiguratorPage() {
           </GlassButton>
         </div>
       </form>
+      </div>
 
       <SaveScenarioModal
         workload={draft}

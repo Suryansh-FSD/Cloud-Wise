@@ -71,17 +71,18 @@ export default function ElasticitySimulatorPage() {
         </GlassButton>
       }
     >
+      <div className="space-y-6">
       {/* Traffic Multiplier */}
-      <GlassCard panel className="mb-6">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-3">
+      <GlassCard panel>
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
           <div>
-            <div className="text-sm font-medium text-[var(--text-primary)]">
+            <h2 className="type-card-title">
               Interactive Traffic Surge Multiplier
-            </div>
-            <div className="text-xs text-[var(--text-secondary)]">
+            </h2>
+            <p className="text-sm text-[var(--text-secondary)] mt-1">
               Stress-test how the 1-hour scale-up delay behaves under higher or
               lower load
-            </div>
+            </p>
           </div>
           <span className="mono-badge tabular-nums">
             {multiplier.toFixed(2)}× • Peak: {sim.peakTrafficRps} req/s
@@ -97,7 +98,7 @@ export default function ElasticitySimulatorPage() {
           onChange={(e) => setMultiplier(Number(e.target.value))}
           className="w-full accent-[var(--text-primary)]"
         />
-        <div className="flex justify-between text-[11px] tabular-nums text-[var(--text-muted)] mt-1">
+        <div className="flex justify-between text-xs tabular-nums text-[var(--text-muted)] mt-2">
           <span>0.25×</span>
           <span>1.00× (Baseline)</span>
           <span>2.00×</span>
@@ -105,9 +106,9 @@ export default function ElasticitySimulatorPage() {
         </div>
       </GlassCard>
 
-      <GlassCard panel className="mb-6">
+      <GlassCard panel>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="font-medium inline-flex items-center">
+          <h2 className="type-card-title inline-flex items-center">
             Reactive (+1 instance/hr) vs Theoretical Benchmark (Ideal Forecast)
             <InfoTooltip
               label="Target Utilization (70%)"
@@ -128,94 +129,90 @@ export default function ElasticitySimulatorPage() {
             ))}
           </div>
         </div>
-        <p className="mt-3 text-sm">
+        <p className="mt-3 text-sm text-[var(--text-primary)]">
           With a perfect forecast, requesting capacity{" "}
           {params.SCALE_UP_DELAY_HOURS} h early costs ₹
           {premium.toLocaleString("en-IN")} extra per month and avoids{" "}
           {reactive.slaBreachHours24h} breach hours per day.
         </p>
-        <p className="mt-2 text-xs text-[var(--text-secondary)]">
+        <p className="mt-2 text-sm text-[var(--text-secondary)]">
           The day repeats across midnight. We bill available instances and scale
           down immediately. The {params.TARGET_UTILISATION * 100}% target leaves
           headroom. Only demand above physical capacity counts as a breach.
         </p>
       </GlassCard>
       {/* KPI Strip */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6 stagger-grid">
-        <GlassCard interactive>
-          <div className="flex items-center justify-between text-xs text-[var(--text-secondary)]">
-            <span>Monthly Savings</span>
-            <IndianRupee className="w-4 h-4" strokeWidth={1.85} />
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 stagger-grid">
+        <GlassCard interactive className="flex flex-col justify-between gap-3">
+          <div>
+            <div className="flex items-center justify-between type-kpi-label">
+              <span>Monthly Savings</span>
+              <IndianRupee className="w-4 h-4" strokeWidth={1.85} />
+            </div>
+            <div className="mt-2 type-kpi-value">
+              ₹{sim.monthlySavingsInr.toLocaleString("en-IN")}
+            </div>
           </div>
-          <div
-            className="mt-2 font-medium tabular-nums text-[var(--text-primary)]"
-            style={{ fontSize: "var(--type-balance)" }}
-          >
-            ₹{sim.monthlySavingsInr.toLocaleString("en-IN")}
-          </div>
-          <div className="text-xs text-[var(--text-secondary)] mt-1">
+          <div className="type-kpi-meta">
             {sim.savingsPct}% below fixed peak (₹
             {sim.fixedProvisioningMonthlyCostInr.toLocaleString("en-IN")})
           </div>
         </GlassCard>
 
-        <GlassCard interactive>
-          <div className="flex items-center justify-between text-xs text-[var(--text-secondary)]">
-            <span>Elastic Monthly Compute</span>
-            <Activity className="w-4 h-4" strokeWidth={1.85} />
+        <GlassCard interactive className="flex flex-col justify-between gap-3">
+          <div>
+            <div className="flex items-center justify-between type-kpi-label">
+              <span>Elastic Monthly Compute</span>
+              <Activity className="w-4 h-4" strokeWidth={1.85} />
+            </div>
+            <div className="mt-2 type-kpi-value">
+              ₹{sim.elasticProvisioningMonthlyCostInr.toLocaleString("en-IN")}
+            </div>
           </div>
-          <div
-            className="mt-2 font-medium tabular-nums text-[var(--text-primary)]"
-            style={{ fontSize: "var(--type-balance)" }}
-          >
-            ₹{sim.elasticProvisioningMonthlyCostInr.toLocaleString("en-IN")}
-          </div>
-          <div className="text-xs text-[var(--text-secondary)] mt-1">
+          <div className="type-kpi-meta">
             {sim.totalElasticInstanceHours24h} vs{" "}
             {sim.totalFixedInstanceHours24h} inst-hrs/day
           </div>
         </GlassCard>
 
-        <GlassCard interactive>
-          <div className="flex items-center justify-between text-xs text-[var(--text-secondary)]">
-            <span className="inline-flex items-center">
-              Fixed Over-Provision Waste
-              <InfoTooltip
-                label="Over-Provisioning"
-                explanation="Paying for idle server capacity during quiet hours when you keep enough servers running all day to survive peak traffic."
-              />
-            </span>
-            <TrendingDown className="w-4 h-4" strokeWidth={1.85} />
+        <GlassCard interactive className="flex flex-col justify-between gap-3">
+          <div>
+            <div className="flex items-center justify-between type-kpi-label">
+              <span className="inline-flex items-center">
+                Fixed Over-Provision Waste
+                <InfoTooltip
+                  label="Over-Provisioning"
+                  explanation="Paying for idle server capacity during quiet hours when you keep enough servers running all day to survive peak traffic."
+                />
+              </span>
+              <TrendingDown className="w-4 h-4" strokeWidth={1.85} />
+            </div>
+            <div className="mt-2 type-kpi-value">
+              {sim.fixedOverProvisioningWastePct}%
+            </div>
           </div>
-          <div
-            className="mt-2 font-medium tabular-nums text-[var(--text-primary)]"
-            style={{ fontSize: "var(--type-balance)" }}
-          >
-            {sim.fixedOverProvisioningWastePct}%
-          </div>
-          <div className="text-xs text-[var(--text-secondary)] mt-1">
+          <div className="type-kpi-meta">
             Fixed peak: {sim.fixedPeakInstances} instances all day
           </div>
         </GlassCard>
 
-        <GlassCard interactive>
-          <div className="flex items-center justify-between text-xs text-[var(--text-secondary)]">
-            <span className="inline-flex items-center">
-              SLA Breach Hours (24h)
-              <InfoTooltip
-                label="SLA Breaches"
-                explanation="Hours where demand exceeds physical server capacity (150 req/s × running instances) because new servers take 1 hour to start."
-              />
-            </span>
-            <AlertTriangle className="w-4 h-4" strokeWidth={1.85} />
+        <GlassCard interactive className="flex flex-col justify-between gap-3">
+          <div>
+            <div className="flex items-center justify-between type-kpi-label">
+              <span className="inline-flex items-center">
+                SLA Breach Hours (24h)
+                <InfoTooltip
+                  label="SLA Breaches"
+                  explanation="Hours where demand exceeds physical server capacity (150 req/s × running instances) because new servers take 1 hour to start."
+                />
+              </span>
+              <AlertTriangle className="w-4 h-4" strokeWidth={1.85} />
+            </div>
+            <div className="mt-2 type-kpi-value">
+              {sim.slaBreachHours24h} hrs
+            </div>
           </div>
-          <div
-            className="mt-2 font-medium tabular-nums text-[var(--text-primary)]"
-            style={{ fontSize: "var(--type-balance)" }}
-          >
-            {sim.slaBreachHours24h} hrs
-          </div>
-          <div className="text-xs text-[var(--text-secondary)] mt-1">
+          <div className="type-kpi-meta">
             {Math.round(sim.totalUnservedTrafficRps24h * 3600).toLocaleString(
               "en-IN",
             )}{" "}
@@ -225,11 +222,11 @@ export default function ElasticitySimulatorPage() {
       </div>
 
       {/* Chart */}
-      <GlassCard panel className="mb-6">
-        <h2 className="text-base font-medium text-[var(--text-primary)] mb-1">
+      <GlassCard panel>
+        <h2 className="type-card-title mb-1">
           Required vs Elastic Available vs Fixed Peak Instances
         </h2>
-        <p className="text-xs text-[var(--text-secondary)] mb-4">
+        <p className="text-sm text-[var(--text-secondary)] mb-5">
           {scheduled
             ? "Scheduled capacity tracks predicted demand."
             : "Reactive scaling requests capacity when demand arrives."}{" "}
@@ -285,14 +282,14 @@ export default function ElasticitySimulatorPage() {
 
       {/* Hour-by-Hour Breakdown Table */}
       <GlassCard panel className="!p-0 overflow-hidden">
-        <div className="p-5 border-b border-[var(--border-hairline)]">
-          <h2 className="text-base font-medium text-[var(--text-primary)]">
+        <div className="p-6 border-b border-[var(--border-hairline)]">
+          <h2 className="type-card-title">
             Hour-by-Hour Simulation Breakdown
           </h2>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="uppercase tracking-[0.05em] text-[var(--text-muted)] border-b border-[var(--border-hairline)]">
+          <table className="w-full text-left text-sm">
+            <thead className="text-xs uppercase tracking-[0.05em] text-[var(--text-muted)] border-b border-[var(--border-hairline)]">
               <tr>
                 <th className="px-4 py-3 font-medium">Hour</th>
                 <th className="px-4 py-3 text-right font-medium">
@@ -358,6 +355,7 @@ export default function ElasticitySimulatorPage() {
           </table>
         </div>
       </GlassCard>
+      </div>
     </AppShell>
   );
 }

@@ -33,7 +33,7 @@ export function AppShell({
             className="flex-1 min-w-0 w-full page-enter"
           >
             {(title || subtitle || actions) && (
-              <div className="mb-8 pb-6 border-b border-[var(--border-hairline)] flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+              <div className="mb-6 pb-6 border-b border-[var(--border-hairline)] flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
                 <div className="min-w-0">
                   {title && (
                     <h1
@@ -44,7 +44,7 @@ export function AppShell({
                     </h1>
                   )}
                   {subtitle && (
-                    <p className="mt-2 text-sm sm:text-base text-[var(--text-secondary)] max-w-3xl">
+                    <p className="mt-2 text-sm sm:text-base text-[var(--text-secondary)] leading-[1.55] max-w-3xl">
                       {subtitle}
                     </p>
                   )}

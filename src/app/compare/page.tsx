@@ -77,9 +77,9 @@ export default function ComparePage() {
         </GlassCard>
       ) : (
         <div className="space-y-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <GlassCard>
-              <label className="block text-xs text-[var(--text-secondary)] mb-1.5">
+              <label className="type-field-label">
                 Scenario A
               </label>
               <select
@@ -95,7 +95,7 @@ export default function ComparePage() {
               </select>
             </GlassCard>
             <GlassCard>
-              <label className="block text-xs text-[var(--text-secondary)] mb-1.5">
+              <label className="type-field-label">
                 Scenario B
               </label>
               <select
@@ -138,8 +138,8 @@ export default function ComparePage() {
               </GlassCard>
 
               <GlassCard panel className="!p-0 overflow-x-auto">
-                <table className="w-full text-left text-xs sm:text-sm">
-                  <thead className="text-[11px] uppercase tracking-[0.05em] text-[var(--text-muted)] border-b border-[var(--border-hairline)]">
+                <table className="w-full text-left text-sm">
+                  <thead className="text-xs uppercase tracking-[0.05em] text-[var(--text-muted)] border-b border-[var(--border-hairline)]">
                     <tr>
                       <th className="px-4 py-3 font-medium">Metric</th>
                       <th className="px-4 py-3 font-medium">{left.name}</th>

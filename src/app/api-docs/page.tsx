@@ -61,7 +61,7 @@ export default function ApiDocsPage() {
               {loadingHealth ? "Checking..." : "Run Live Check"}
             </GlassButton>
           </div>
-          <p className="text-xs text-[var(--text-secondary)]">
+          <p className="text-sm text-[var(--text-secondary)]">
             Returns roll number, problem number (2), real Git commit SHA, and
             Supabase PostgreSQL connectivity status.
           </p>
@@ -90,7 +90,7 @@ export default function ApiDocsPage() {
               {loadingEstimate ? "Running..." : "Test with Active Workload"}
             </GlassButton>
           </div>
-          <p className="text-xs text-[var(--text-secondary)]">
+          <p className="text-sm text-[var(--text-secondary)]">
             Validates workload JSON (24 hourly values, bounds) and returns
             recommendations, 5-way monthly cost comparison, 24h elasticity
             simulation, break-even analysis, and mixed reserved/on-demand plan.
@@ -102,11 +102,11 @@ export default function ApiDocsPage() {
           )}
         </GlassCard>
 
-        <GlassCard panel className="space-y-3">
-          <h2 className="text-base font-medium text-[var(--text-primary)]">
+        <GlassCard panel className="space-y-4">
+          <h2 className="type-card-title">
             Scenario Persistence Endpoints (Supabase PostgreSQL)
           </h2>
-          <div className="space-y-2 text-xs text-[var(--text-secondary)]">
+          <div className="space-y-2.5 text-sm text-[var(--text-secondary)]">
             <div>
               <span className="mono-badge mr-2">GET</span> /api/scenarios —
               List your private scenarios

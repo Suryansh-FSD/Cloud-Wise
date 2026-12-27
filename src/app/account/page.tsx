@@ -105,21 +105,23 @@ export default function Account() {
   }
   return (
     <AppShell title="Account" subtitle="Private scenario library">
-      <div className="max-w-lg mx-auto mt-8">
-        <GlassCard panel>
-          <h2 className="text-2xl font-medium">
-            {user
-              ? "Your workspace"
-              : signup
-                ? "Create an account"
-                : "Welcome back"}
-          </h2>
-          <p className="my-4 text-sm text-[var(--text-secondary)]">
-            {user ||
-              "Explore freely. Sign in to save, compare and share your workloads."}
-          </p>
+      <div className="max-w-lg mx-auto py-4">
+        <GlassCard panel className="space-y-5">
+          <div>
+            <h2 className="type-card-title">
+              {user
+                ? "Your workspace"
+                : signup
+                  ? "Create an account"
+                  : "Welcome back"}
+            </h2>
+            <p className="mt-1.5 text-sm text-[var(--text-secondary)] leading-[1.55]">
+              {user ||
+                "Explore freely. Sign in to save, compare and share your workloads."}
+            </p>
+          </div>
           {!client ? (
-            <p>
+            <p className="text-sm text-[var(--text-secondary)]">
               Account access needs Supabase configuration. You can still run
               simulations.
             </p>
@@ -132,20 +134,26 @@ export default function Account() {
               }}
             >
               {!user && (
-                <label className="block text-sm">
-                  Email
+                <div>
+                  <label htmlFor="account-email" className="type-field-label">
+                    Email
+                  </label>
                   <GlassInput
+                    id="account-email"
                     type="email"
                     required
                     autoComplete="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                   />
-                </label>
+                </div>
               )}
-              <label className="block text-sm">
-                {user ? "New password" : "Password"}
+              <div>
+                <label htmlFor="account-password" className="type-field-label">
+                  {user ? "New password" : "Password"}
+                </label>
                 <GlassInput
+                  id="account-password"
                   type="password"
                   minLength={8}
                   required
@@ -155,7 +163,7 @@ export default function Account() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                 />
-              </label>
+              </div>
               <div className="flex flex-col gap-3">
                 <GlassButton disabled={busy} variant="primary" type="submit">
                   {user

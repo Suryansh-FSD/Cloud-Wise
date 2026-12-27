@@ -46,3 +46,8 @@ All prices, instance counts, savings, break-even months, and SLA breach hours ar
 When `GROQ_API_KEY` is unset, the user is signed out (on `/workload`), or Groq returns `429`, times out, or produces malformed output:
 - Both endpoints return a deterministic rule-based response (`source: "deterministic-fallback"`, `aiUsed: false`) clearly labeled **"Rule-Based Fallback"** — never misrepresented as live AI.
 - All core CloudWise workflows (`/workload`, `/recommendation`, `/cost-comparison`, `/simulator`, `/scenarios`, `/compare`, PDF export) continue operating at 100% capacity with zero AI credentials.
+
+## 5. Verification Status (Phase I & Phase J)
+
+- **Live Groq API:** Verified `200 OK` structured JSON-schema response from `openai/gpt-oss-20b` using server-side `GROQ_API_KEY`.
+- **Automated CI Suite:** `src/lib/__tests__/ai.test.ts` (`8/8` passed) and `tests/e2e.spec.ts` (`CloudWise AI page & workload proposal approval workflow`) verify mocked Groq responses, malformed JSON, `429` rate limits, provider outages, prompt injection, `401` unauthenticated access, and deterministic fallback.
