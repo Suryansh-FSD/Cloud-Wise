@@ -1,3 +1,4 @@
+import { ScrollFallback } from "@/components/ScrollFallback";
 import type { Metadata } from "next";
 import "@fontsource/google-sans/400.css";
 import "@fontsource/google-sans/500.css";
@@ -22,6 +23,7 @@ export default function RootLayout({
     <html lang="en" data-theme="dark" className="h-full antialiased">
       <body className="min-h-full">
         <ThemeProvider>
+          <ScrollFallback />
           <WorkloadProvider>{children}</WorkloadProvider>
         </ThemeProvider>
       </body>
