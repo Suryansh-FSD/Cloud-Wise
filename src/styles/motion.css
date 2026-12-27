@@ -271,7 +271,7 @@
     animation-fill-mode: backwards;
     transition: height 260ms, opacity 140ms, box-shadow 160ms;
   }
-  .cw-reading { animation: cwFadeUp 160ms ease-out backwards; }
+  .cw-reading { animation: cwScaleIn 180ms ease-out backwards; }
 
   /* Grow each column from its actual baseline. Leave axes and tooltips live. */
   .cw-plot-in .recharts-bar-rectangle {
@@ -288,13 +288,13 @@
   }
   .cw-plot-in .recharts-line:nth-of-type(even) { animation-delay: 140ms; }
 
-  header [role="menu"], header + nav, .glass-dialog-enter {
+  header [role="menu"], header + nav, .glass-dialog-enter:not([role="tooltip"], .absolute) {
     transform-origin: top center;
     animation: cwAnswer 320ms cubic-bezier(.15,.85,.3,1.2) backwards;
     --side: 0px;
   }
   header .glass-icon-btn :is(.lucide-sun, .lucide-moon) { animation: cwTurn 450ms ease-out; }
-  .glass-tab:is(.active,.is-active), .glass-nav-item.active svg,
+  .glass-tab:is(.active,.is-active), .glass-nav-item[aria-current="page"] svg,
   .cw-template[aria-pressed="true"] > div, [aria-current="step"] > span {
     animation: cwSpring 390ms ease-out;
   }

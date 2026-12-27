@@ -189,7 +189,7 @@ export default function LandingPage() {
                   <span>Demand · 24 hours</span>
                   <span className="tabular-nums text-[var(--text-primary)]">
                     {sample ? (
-                      <span key={sample.hour} className="cw-reading">
+                      <span className="cw-reading">
                         {sample.hourLabel} · {sample.trafficRps}
                       </span>
                     ) : <>Peak <AnimatedMetric value={sim.peakTrafficRps} /></>} req/s
@@ -212,7 +212,7 @@ export default function LandingPage() {
                       setHour(Math.max(0, Math.min(23, Math.floor(24 * (event.clientX - rect.left) / rect.width))));
                     }}
                     onPointerLeave={event => {
-                      if (!event.currentTarget.matches(":focus-visible")) setHour(null);
+                      if (event.pointerType === "mouse" && !event.currentTarget.matches(":focus-visible")) setHour(null);
                     }}
                     onBlur={() => setHour(null)}
                   />
