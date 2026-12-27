@@ -50,8 +50,8 @@ export function SaveScenarioModal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--backdrop-bg)] backdrop-blur-sm p-4">
       <div className="w-full max-w-md glass-dialog glass-dialog-enter p-6">
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="text-base font-medium text-[var(--text-primary)]">
+        <div className="flex items-center justify-between mb-5">
+          <h3 className="type-card-title">
             Save private scenario
           </h3>
           <button
@@ -76,7 +76,7 @@ export function SaveScenarioModal({
                 <div className="font-medium text-[var(--text-primary)]">
                   Scenario persisted!
                 </div>
-                <div className="text-xs text-[var(--text-secondary)] mt-1">
+                <div className="text-sm text-[var(--text-secondary)] mt-1">
                   Stored in Supabase PostgreSQL with all inputs,
                   recommendations, costs, and elasticity metrics.
                 </div>
@@ -111,7 +111,7 @@ export function SaveScenarioModal({
         ) : (
           <form onSubmit={handleSave} className="space-y-4">
             <div>
-              <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1.5">
+              <label className="type-field-label">
                 Scenario Name
               </label>
               <GlassInput

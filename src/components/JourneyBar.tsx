@@ -39,15 +39,15 @@ export function JourneyBar() {
               <Link
                 href={item.href}
                 aria-current={isCurrent ? "step" : undefined}
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[999px] text-xs transition-colors border ${
+                className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-[999px] text-xs transition-colors border ${
                   isCurrent
                     ? "border-[var(--text-primary)] bg-[var(--bg-active)] text-[var(--text-primary)] font-medium"
                     : isDone
-                      ? "border-[var(--border-subtle)] bg-[var(--surface-1)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                      ? "border-[var(--border-glass)] bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                       : "border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]"
                 }`}
               >
-                <span className="inline-flex items-center justify-center w-4 h-4 rounded-full border border-[var(--border-default)] text-[11px]">
+                <span className="inline-flex items-center justify-center w-4 h-4 rounded-full border border-[var(--border-glass)] text-xs tabular-nums">
                   {isDone ? <Check className="w-2.5 h-2.5" /> : item.step}
                 </span>
                 <span>{item.label}</span>

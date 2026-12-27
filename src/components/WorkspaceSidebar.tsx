@@ -169,7 +169,7 @@ export function WorkspaceSidebar() {
             <nav className="space-y-5">
               {WORKSPACE_NAV_GROUPS.map((group) => (
                 <div key={group.title}>
-                  <div className="px-2 mb-1.5 text-[13px] font-medium text-[var(--text-muted)]">
+                  <div className="px-2.5 mb-1.5 type-eyebrow">
                     {group.title}
                   </div>
                   <div className="space-y-1">
@@ -210,12 +210,12 @@ export function WorkspaceSidebar() {
         }`}
       >
         <div
-          className={`flex items-center pb-2.5 mb-2.5 border-b border-[var(--border-hairline)] ${
-            collapsed ? "justify-center" : "justify-between px-1"
+          className={`flex items-center pb-3 mb-3 border-b border-[var(--border-hairline)] ${
+            collapsed ? "justify-center" : "justify-between px-2"
           }`}
         >
           {!collapsed && (
-            <span className="text-xs font-medium text-[var(--text-muted)]">
+            <span className="type-eyebrow">
               Quick Access
             </span>
           )}
@@ -238,7 +238,7 @@ export function WorkspaceSidebar() {
           {WORKSPACE_NAV_GROUPS.map((group) => (
             <div key={group.title}>
               {!collapsed && (
-                <div className="px-2 mb-1 text-[13px] font-medium text-[var(--text-muted)]">
+                <div className="px-3 mb-1.5 type-eyebrow">
                   {group.title}
                 </div>
               )}

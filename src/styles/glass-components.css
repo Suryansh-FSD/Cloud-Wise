@@ -1,5 +1,6 @@
 /* CloudWise Selective Liquid Glass & High-Readability Component System */
 
+@layer components {
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
@@ -42,7 +43,7 @@
   opacity: 1;
 }
 
-/* Buttons (15px label, restrained radius) */
+/* Buttons (aligned 44px height with inputs) */
 .glass-btn {
   position: relative;
   overflow: hidden;
@@ -50,7 +51,7 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  height: 42px;
+  height: 44px;
   padding: 0 18px;
   border-radius: var(--radius-control);
   border: 1px solid var(--border-glass);
@@ -269,7 +270,7 @@
 .glass-input,
 .glass-select {
   width: 100%;
-  height: 46px;
+  height: 44px;
   padding: 0 14px;
   border-radius: var(--radius-input);
   border: 1px solid var(--border-glass);
@@ -512,4 +513,5 @@
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
   }
+}
 }
