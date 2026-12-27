@@ -135,7 +135,18 @@ test.describe("CloudWise E2E Production QA", () => {
     expect(badJson.status()).toBe(400);
 
     const unauth = await request.get("/api/scenarios");
-    expect(unauth.status()).toBe(401);
+    // The secret-free CI server stops at the storage configuration guard.
+    // Configured servers must still deny this request with 401.
+    const health = await request.get("/health");
+    expect(health.status()).toBe(200);
+    if ((await health.json()).database.status === "unconfigured") {
+      expect(unauth.status()).toBe(503);
+      expect(await unauth.json()).toEqual({
+        error: "Scenario storage needs Supabase setup. Estimates remain available.",
+      });
+    } else {
+      expect(unauth.status()).toBe(401);
+    }
 
     const unauthAi = await request.post("/api/ai/assistant", {
       data: {
