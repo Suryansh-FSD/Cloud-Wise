@@ -1,0 +1,58 @@
+# CloudWise — ABES Cloud Hackathon 2026 (Problem 2) Task Tracker
+
+## Phase 1: Audit
+- [x] Inspect workspace and environment (Node v22.23.1, npm 10.9.8)
+- [x] Initialize local Git repository (`main` branch)
+
+## Phase 2: Foundation
+- [x] Scaffold Next.js 16 App Router + TypeScript + Tailwind CSS v4
+- [x] Install dependencies (`recharts`, `lucide-react`, `drizzle-orm`, `postgres`, `zod`, `jspdf`, `vitest`)
+- [x] Create central ABES configuration (`src/config/cloud-config.ts`)
+- [x] Create Supabase + Drizzle schema (`src/db/schema.ts`, `src/db/index.ts`)
+- [x] Create `.env.example` and `vitest.config.mts`
+
+## Phase 3: Core Engines & Tests
+- [x] Workload validation (`src/lib/validation.ts`)
+- [x] Deterministic recommendation engine (`src/lib/recommendation.ts`)
+- [x] Monthly cost comparison engine (`src/lib/cost-engine.ts`)
+- [x] 24-hour elasticity simulator (`src/lib/elasticity.ts`)
+- [x] Bonus A: Break-even analysis (`src/lib/breakeven.ts`)
+- [x] Bonus B: Mixed Reserved + On-Demand optimizer (`src/lib/mixed-optimizer.ts`)
+- [x] Comprehensive unit tests (`src/lib/__tests__/engines.test.ts` — 20/20 passing)
+
+## Phase 4: Frontend Pages & Visualizations
+- [x] Shared navigation shell, dark theme, loading/error/empty states
+- [x] Landing page (`/`)
+- [x] Dashboard (`/dashboard`)
+- [x] Workload configurator (`/workload`)
+- [x] Cloud recommendation (`/recommendation`)
+- [x] Cost comparison (`/cost-comparison`)
+- [x] Elasticity simulator (`/simulator`)
+- [x] Saved scenarios (`/scenarios`)
+- [x] Scenario details & sharing (`/scenario/[id]`)
+- [x] Scenario comparison (`/compare`)
+- [x] How We Decide (`/how-we-decide`)
+- [x] API documentation (`/api-docs`)
+
+## Phase 5: Backend REST API
+- [x] `POST /api/estimate`
+- [x] `GET /health`
+- [x] `GET / POST /api/scenarios`
+- [x] `GET / PATCH / DELETE /api/scenarios/[id]`
+- [x] `POST /api/parse-workload` (Bonus D: Plain English parser)
+
+## Phase 6: Bonus Features
+- [x] Break-even analysis chart & metrics
+- [x] Mixed Reserved + On-Demand optimizer
+- [x] Downloadable PDF report (`src/lib/pdf-report.ts`)
+- [x] Plain English workload input
+
+## Phase 7: Verification & Documentation
+- [x] `npm run typecheck` (0 errors)
+- [x] `npm run lint` (0 errors)
+- [x] `npm test` (20/20 passed)
+- [x] `npm run build` (compiled & built cleanly)
+- [x] Architecture diagram, `README.md`, demo script, viva Q&A
+- [x] Integrate RupeeOS Monochrome Liquid Glass design system (`design-reference/`) across all 11 pages
+- [ ] Visual browser screenshot verification
+- [ ] GitHub / Supabase / Vercel deployment (requires user's Supabase `DATABASE_URL`, `ABES_ROLL_NO`, and GitHub/Vercel credentials)

@@ -1,0 +1,139 @@
+/* RupeeOS Monochrome Liquid Glass Design Tokens for CloudWise */
+
+:root,
+[data-theme="dark"] {
+  --bg-primary: #050506;
+  --bg-secondary: #0b0b0d;
+  --bg-wallpaper: radial-gradient(circle at 20% 0%, rgba(255, 255, 255, 0.05) 0%, transparent 45%),
+    radial-gradient(circle at 85% 20%, rgba(255, 255, 255, 0.035) 0%, transparent 42%),
+    #050506;
+  --bg-auth-viewport: #0b0d10;
+  --bg-surface: #111114;
+  --bg-elevated: #1a1a1f;
+  --bg-subtle: rgba(255, 255, 255, 0.06);
+  --bg-hover: rgba(255, 255, 255, 0.07);
+  --bg-active: rgba(255, 255, 255, 0.12);
+
+  --surface-sidebar: rgba(12, 12, 15, 0.88);
+  --surface-card: rgba(20, 20, 24, 0.64);
+  --surface-panel: rgba(28, 28, 33, 0.78);
+  --surface-input: rgba(9, 9, 11, 0.78);
+  --surface-dialog: rgba(18, 18, 22, 0.94);
+  --surface-glass-hover: rgba(34, 34, 40, 0.78);
+
+  --text-primary: #fafafa;
+  --text-secondary: #a1a1aa;
+  --text-muted: #71717a;
+  --text-inverse: #09090b;
+
+  --border-sidebar: rgba(255, 255, 255, 0.1);
+  --border-subtle: rgba(255, 255, 255, 0.11);
+  --border-hairline: rgba(255, 255, 255, 0.075);
+  --border-glass: rgba(255, 255, 255, 0.14);
+  --border-panel: rgba(255, 255, 255, 0.2);
+  --border-strong: rgba(255, 255, 255, 0.28);
+  --border-focus: #fafafa;
+
+  --btn-primary-bg: #fafafa;
+  --btn-primary-text: #09090b;
+  --btn-primary-hover: #e4e4e7;
+
+  --nav-active-bg: rgba(255, 255, 255, 0.12);
+  --nav-active-border: rgba(255, 255, 255, 0.24);
+  --backdrop-bg: rgba(0, 0, 0, 0.76);
+
+  --bar-primary: #fafafa;
+  --bar-secondary: #71717a;
+  --bar-tertiary: #52525b;
+  --progress-track: rgba(255, 255, 255, 0.1);
+  --progress-fill: #e4e4e7;
+
+  --shadow-glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  --shadow-xs: 0 2px 8px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  --shadow-sm: 0 10px 28px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  --shadow-md: 0 18px 44px rgba(0, 0, 0, 0.64), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  --shadow-lg: 0 28px 64px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+[data-theme="light"] {
+  --bg-primary: #f3f3f5;
+  --bg-secondary: #e7e7eb;
+  --bg-wallpaper: radial-gradient(circle at 20% 0%, rgba(255, 255, 255, 0.9) 0%, transparent 48%),
+    #f3f3f5;
+  --bg-surface: #ffffff;
+  --bg-elevated: #ffffff;
+  --bg-subtle: rgba(9, 9, 11, 0.055);
+  --bg-hover: rgba(9, 9, 11, 0.06);
+  --bg-active: rgba(9, 9, 11, 0.1);
+
+  --surface-sidebar: rgba(255, 255, 255, 0.84);
+  --surface-card: rgba(255, 255, 255, 0.68);
+  --surface-panel: rgba(255, 255, 255, 0.86);
+  --surface-input: rgba(255, 255, 255, 0.76);
+  --surface-dialog: rgba(255, 255, 255, 0.94);
+  --surface-glass-hover: rgba(255, 255, 255, 0.9);
+
+  --text-primary: #09090b;
+  --text-secondary: #52525b;
+  --text-muted: #71717a;
+  --text-inverse: #fafafa;
+
+  --border-sidebar: rgba(9, 9, 11, 0.09);
+  --border-subtle: rgba(255, 255, 255, 0.86);
+  --border-hairline: rgba(9, 9, 11, 0.08);
+  --border-glass: rgba(9, 9, 11, 0.11);
+  --border-panel: rgba(9, 9, 11, 0.14);
+  --border-strong: rgba(9, 9, 11, 0.22);
+  --border-focus: #09090b;
+
+  --btn-primary-bg: #09090b;
+  --btn-primary-text: #fafafa;
+  --btn-primary-hover: #27272a;
+
+  --nav-active-bg: rgba(9, 9, 11, 0.08);
+  --nav-active-border: rgba(9, 9, 11, 0.16);
+  --backdrop-bg: rgba(9, 9, 11, 0.36);
+
+  --bar-primary: #09090b;
+  --bar-secondary: #71717a;
+  --bar-tertiary: #a1a1aa;
+  --progress-track: rgba(9, 9, 11, 0.09);
+  --progress-fill: #18181b;
+
+  --shadow-glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  --shadow-xs: 0 2px 10px rgba(9, 9, 11, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  --shadow-sm: 0 10px 28px rgba(9, 9, 11, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  --shadow-md: 0 18px 42px rgba(9, 9, 11, 0.11), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  --shadow-lg: 0 28px 60px rgba(9, 9, 11, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+}
+
+:root {
+  --font-sans: "Google Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "Google Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+  --type-hero: clamp(2.5rem, 5vw, 4rem);
+  --type-page: clamp(1.625rem, 2.5vw, 2rem);
+  --type-section: clamp(1.25rem, 1.8vw, 1.375rem);
+  --type-card: 1rem;
+  --type-balance: clamp(1.75rem, 2.6vw, 2.25rem);
+  --type-body: 0.875rem;
+  --type-secondary: 0.75rem;
+  --type-label: 0.6875rem;
+
+  --radius-xs: 6px;
+  --radius-control: 10px;
+  --radius-input: 14px;
+  --radius-card: 20px;
+  --radius-dialog: 24px;
+  --radius-panel: 28px;
+  --radius-pill: 9999px;
+
+  --blur-button: blur(12px);
+  --blur-card: blur(18px) saturate(120%);
+  --blur-panel: blur(26px) saturate(125%);
+  --blur-sidebar: blur(28px) saturate(120%);
+  --blur-dialog: blur(32px) saturate(125%);
+
+  --transition-fast: 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-base: 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}

@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="680" viewBox="0 0 1200 680">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#060913"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#3b82f6"/>
+      <stop offset="100%" stop-color="#8b5cf6"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="680" fill="url(#bg)"/>
+  <text x="60" y="64" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="28" font-weight="700">CloudWise — Technical Architecture (ABES Hackathon 2026)</text>
+  <text x="60" y="94" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="15">Stateless Serverless Architecture on Vercel Hobby + Supabase Free PostgreSQL</text>
+
+  <!-- Client Layer -->
+  <rect x="60" y="140" width="240" height="440" rx="16" fill="#0b1120" stroke="#334155" stroke-width="2"/>
+  <text x="84" y="180" fill="#60a5fa" font-family="system-ui, sans-serif" font-size="14" font-weight="700">CLIENT BROWSER</text>
+  <text x="84" y="210" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="16" font-weight="600">Next.js 16 React UI</text>
+  <text x="84" y="242" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="13">• 12 App Router Pages</text>
+  <text x="84" y="266" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="13">• Recharts Visualizations</text>
+  <text x="84" y="290" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="13">• Tailwind CSS + themes</text>
+  <text x="84" y="314" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="13">• jsPDF Report Export</text>
+  <rect x="84" y="490" width="192" height="58" rx="10" fill="#1e293b"/>
+  <text x="100" y="516" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="12" font-weight="600">Hosted on Vercel CDN</text>
+  <text x="100" y="535" fill="#64748b" font-family="system-ui, sans-serif" font-size="11">Service Model: PaaS</text>
+
+  <!-- Arrow 1 -->
+  <line x1="300" y1="360" x2="380" y2="360" stroke="#8b5cf6" stroke-width="3"/>
+  <polygon points="380,353 394,360 380,367" fill="#8b5cf6"/>
+
+  <!-- API & Engine Layer -->
+  <rect x="395" y="140" width="370" height="440" rx="16" fill="#0b1120" stroke="#3b82f6" stroke-width="2"/>
+  <text x="420" y="180" fill="#a78bfa" font-family="system-ui, sans-serif" font-size="14" font-weight="700">SERVERLESS API &amp; ENGINES (VERCEL HOBBY)</text>
+  <text x="420" y="210" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="16" font-weight="600">Next.js Route Handlers + Zod</text>
+  <rect x="420" y="232" width="320" height="44" rx="8" fill="#111827" stroke="#1e293b"/>
+  <text x="436" y="259" fill="#e2e8f0" font-family="monospace" font-size="13">POST /api/estimate • GET /health</text>
+  <rect x="420" y="288" width="320" height="44" rx="8" fill="#111827" stroke="#1e293b"/>
+  <text x="436" y="315" fill="#e2e8f0" font-family="monospace" font-size="13">/api/scenarios &amp; /api/scenarios/[id]</text>
+  <rect x="420" y="344" width="320" height="122" rx="10" fill="#0f172a" stroke="#334155"/>
+  <text x="436" y="370" fill="#60a5fa" font-family="system-ui, sans-serif" font-size="13" font-weight="700">Core Deterministic Engines</text>
+  <text x="436" y="394" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="12">• Central Config (src/config/cloud-config.ts)</text>
+  <text x="436" y="414" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="12">• Recommendation &amp; 5-Way Cost Engine</text>
+  <text x="436" y="434" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="12">• 24h Elasticity Simulator (1h delay, 70% util)</text>
+  <text x="436" y="454" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="12">• Break-Even &amp; Mixed Reserved Optimizer</text>
+  <rect x="420" y="490" width="320" height="58" rx="10" fill="#1e293b"/>
+  <text x="436" y="516" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="12" font-weight="600">Stateless Serverless Functions</text>
+  <text x="436" y="535" fill="#64748b" font-family="system-ui, sans-serif" font-size="11">Service Model: PaaS / FaaS (Zero Local State)</text>
+
+  <!-- Arrow 2 -->
+  <line x1="765" y1="360" x2="845" y2="360" stroke="#8b5cf6" stroke-width="3"/>
+  <polygon points="845,353 859,360 845,367" fill="#8b5cf6"/>
+
+  <!-- Database Layer -->
+  <rect x="860" y="140" width="280" height="440" rx="16" fill="#0b1120" stroke="#10b981" stroke-width="2"/>
+  <text x="884" y="180" fill="#34d399" font-family="system-ui, sans-serif" font-size="14" font-weight="700">PERSISTENT DATABASE</text>
+  <text x="884" y="210" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="16" font-weight="600">Supabase PostgreSQL (Free)</text>
+  <text x="884" y="242" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="13">• Drizzle ORM + postgres.js</text>
+  <text x="884" y="266" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="13">• Transaction pooler</text>
+  <text x="884" y="290" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="13">• scenarios Table (UUID PK)</text>
+  <text x="884" y="314" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="13">• Supabase Auth + owner RLS</text>
+  <rect x="884" y="490" width="232" height="58" rx="10" fill="#1e293b"/>
+  <text x="900" y="516" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="12" font-weight="600">Serverless Postgres DBaaS</text>
+  <text x="900" y="535" fill="#64748b" font-family="system-ui, sans-serif" font-size="11">Service Model: Managed PaaS/DBaaS</text>
+</svg>
