@@ -86,8 +86,13 @@ export default function WorkloadConfiguratorPage() {
   }
 
   async function handlePlainEnglishParse() {
-    if (plainEnglish.trim().length < 8) {
+    const trimmed = plainEnglish.trim();
+    if (trimmed.length < 8) {
       setAiError("Enter at least 8 characters describing your workload.");
+      return;
+    }
+    if (trimmed.length > 2000) {
+      setAiError("Description must be 2000 characters or fewer.");
       return;
     }
     setParsingAi(true);
@@ -96,11 +101,14 @@ export default function WorkloadConfiguratorPage() {
       const res = await fetch("/api/parse-workload", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ description: plainEnglish }),
+        body: JSON.stringify({ description: trimmed }),
       });
       const data = await res.json();
       if (!res.ok) {
-        setAiError(data.error || "Could not parse workload description.");
+        const detailText = Array.isArray(data.details) && data.details.length > 0
+          ? data.details.join(" ")
+          : null;
+        setAiError(detailText || data.error || "Could not parse workload description.");
       } else if (data.proposal) {
         setAiProposal(data as WorkloadProposalResult);
         setErrors([]);
@@ -160,6 +168,7 @@ export default function WorkloadConfiguratorPage() {
           <div className="flex-1">
             <GlassInput
               type="text"
+              maxLength={2000}
               aria-label="Describe workload in plain English"
               value={plainEnglish}
               onChange={(e) => setPlainEnglish(e.target.value)}

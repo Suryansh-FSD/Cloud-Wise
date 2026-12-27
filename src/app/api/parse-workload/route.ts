@@ -15,10 +15,14 @@ import {
 } from "@/lib/ai/security";
 import { workloadInputSchema } from "@/lib/validation";
 
-const MAX_BODY_BYTES = 8_192;
+const MAX_BODY_BYTES = 16_384;
 
 const requestSchema = z.object({
-  description: z.string().trim().min(8).max(1000),
+  description: z
+    .string()
+    .trim()
+    .min(8, "Description must be at least 8 characters.")
+    .max(2000, "Description must be 2000 characters or fewer."),
 });
 
 const aiProposalSchema = z.object({
@@ -120,16 +124,17 @@ export async function POST(request: Request) {
 
   const parsed = requestSchema.safeParse(body);
   if (!parsed.success) {
+    const details = parsed.error.issues.map((i) => i.message);
     return NextResponse.json(
       {
-        error: "Validation failed",
-        details: parsed.error.issues.map((i) => i.message),
+        error: details[0] || "Validation failed",
+        details,
       },
       { status: 400 },
     );
   }
 
-  const sanitizedDescription = sanitizeUserText(parsed.data.description, 1000);
+  const sanitizedDescription = sanitizeUserText(parsed.data.description, 2000);
   if (sanitizedDescription.length < 8) {
     return NextResponse.json(
       { error: "Description must be at least 8 valid characters." },
