@@ -56,6 +56,8 @@ const SHOWCASE_TABS = [
 export default function LandingPage() {
   const { workload, estimate } = useWorkload();
   const sim = estimate.elasticity;
+  const [hour, setHour] = useState<number | null>(null);
+  const sample = hour === null ? null : sim.hourly[hour];
   const [showcaseTab, setShowcaseTab] = useState<"overview" | "costs" | "elastic">(
     "overview",
   );
@@ -186,23 +188,47 @@ export default function LandingPage() {
                 <div className="flex justify-between text-sm text-[var(--text-secondary)]">
                   <span>Demand · 24 hours</span>
                   <span className="tabular-nums text-[var(--text-primary)]">
-                    Peak <AnimatedMetric value={sim.peakTrafficRps} /> req/s
+                    {sample ? (
+                      <span className="cw-reading">
+                        {sample.hourLabel} · {sample.trafficRps}
+                      </span>
+                    ) : <>Peak <AnimatedMetric value={sim.peakTrafficRps} /></>} req/s
                   </span>
                 </div>
-                <div className="flex items-end h-24 gap-1">
+                <div className="cw-demand relative flex items-end h-24 gap-1">
+                  <input
+                    className="absolute inset-0 z-10 w-full h-full cursor-crosshair opacity-0"
+                    type="range"
+                    aria-label="Explore hourly demand"
+                    min={0}
+                    max={23}
+                    value={hour ?? 0}
+                    aria-valuetext={`${sim.hourly[hour ?? 0].hourLabel}, ${sim.hourly[hour ?? 0].trafficRps} requests per second`}
+                    onFocus={() => setHour(current => current ?? 0)}
+                    onChange={event => setHour(event.currentTarget.valueAsNumber)}
+                    onPointerMove={event => {
+                      if (event.pointerType !== "mouse" || event.buttons) return;
+                      const rect = event.currentTarget.getBoundingClientRect();
+                      setHour(Math.max(0, Math.min(23, Math.floor(24 * (event.clientX - rect.left) / rect.width))));
+                    }}
+                    onPointerLeave={event => {
+                      if (event.pointerType === "mouse" && !event.currentTarget.matches(":focus-visible")) setHour(null);
+                    }}
+                    onBlur={() => setHour(null)}
+                  />
                   {sim.hourly.map((h) => (
                     <div
                       key={h.hour}
                       className="flex-1 rounded-t-sm bg-[var(--text-primary)] bar-grow transition-[height,opacity] duration-300"
-                      title={h.hourLabel + " · " + h.trafficRps + " req/s"}
+                      data-selected={hour === h.hour}
                       style={{
-                        animationDelay: `${h.hour * 16}ms`,
+                        animationDelay: `${300 + h.hour * 26}ms`,
                         height:
                           Math.max(
                             4,
                             (100 * h.trafficRps) / Math.max(1, sim.peakTrafficRps),
                           ) + "%",
-                        opacity: h.slaBreach ? 1 : 0.48,
+                        opacity: sample ? (hour === h.hour ? 1 : 0.32) : h.slaBreach ? 1 : 0.48,
                       }}
                     />
                   ))}
