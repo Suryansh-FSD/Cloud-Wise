@@ -8,9 +8,9 @@ import { WorkloadProvider } from "@/context/WorkloadContext";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "CloudWise — Intelligent Cloud Service-Model & Cost Advisor",
+  title: "CloudWise — Make Smarter Cloud Decisions",
   description:
-    "ABES Cloud Hackathon 2026 Problem 2: Deterministic cloud service & deployment advisor, monthly cost comparison, and 24-hour elasticity simulator.",
+    "Compare infrastructure costs, simulate 24-hour demand, and choose the right cloud service and deployment model. Built for ABES Cloud Hackathon 2026 Problem 2.",
 };
 
 export default function RootLayout({

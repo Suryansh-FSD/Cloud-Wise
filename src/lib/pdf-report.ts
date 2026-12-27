@@ -1,10 +1,10 @@
-import { jsPDF } from "jspdf";
 import type { EstimateResponse } from "./types";
 
-export function downloadScenarioPdf(
+export async function downloadScenarioPdf(
   estimate: EstimateResponse,
   scenarioTitle?: string,
 ) {
+  const { jsPDF } = await import("jspdf");
   const doc = new jsPDF({ unit: "pt", format: "a4" });
   const title = scenarioTitle || estimate.workload.workloadName;
   let y = 48;

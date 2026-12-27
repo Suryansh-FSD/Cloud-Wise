@@ -1,0 +1,144 @@
+import { z } from "zod";
+
+export const DEFAULT_GROQ_MODEL = "openai/gpt-oss-20b";
+const GROQ_CHAT_COMPLETIONS_URL =
+  "https://api.groq.com/openai/v1/chat/completions";
+
+export type GroqFailureReason =
+  | "no_api_key"
+  | "rate_limited"
+  | "timeout"
+  | "provider_error"
+  | "malformed_response";
+
+export interface GroqStructuredResult<T> {
+  ok: boolean;
+  data?: T;
+  model: string;
+  reason?: GroqFailureReason;
+  statusCode?: number;
+}
+
+export interface GroqJsonSchemaSpec {
+  name: string;
+  schema: Record<string, unknown>;
+}
+
+/**
+ * Calls Groq Chat Completions with strict JSON-schema structured output.
+ * Reads credentials exclusively from server-side environment variables.
+ */
+export async function callGroqStructured<T>(options: {
+  systemPrompt: string;
+  userPrompt: string;
+  jsonSchema: GroqJsonSchemaSpec;
+  validator: z.ZodType<T>;
+  signal?: AbortSignal;
+  timeoutMs?: number;
+  maxTokens?: number;
+  fetchImpl?: typeof fetch;
+}): Promise<GroqStructuredResult<T>> {
+  const apiKey = process.env.GROQ_API_KEY?.trim();
+  const model = process.env.GROQ_MODEL?.trim() || DEFAULT_GROQ_MODEL;
+
+  if (!apiKey) {
+    return { ok: false, model, reason: "no_api_key" };
+  }
+
+  const timeoutMs = options.timeoutMs ?? 15_000;
+  const timeoutSignal = AbortSignal.timeout(timeoutMs);
+  const combinedSignal = options.signal
+    ? AbortSignal.any([options.signal, timeoutSignal])
+    : timeoutSignal;
+
+  const fetcher = options.fetchImpl ?? fetch;
+
+  let response: Response;
+  try {
+    response = await fetcher(GROQ_CHAT_COMPLETIONS_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${apiKey}`,
+      },
+      signal: combinedSignal,
+      body: JSON.stringify({
+        model,
+        temperature: 0.2,
+        max_tokens: options.maxTokens ?? 900,
+        messages: [
+          { role: "system", content: options.systemPrompt },
+          { role: "user", content: options.userPrompt },
+        ],
+        response_format: {
+          type: "json_schema",
+          json_schema: {
+            name: options.jsonSchema.name,
+            strict: true,
+            schema: options.jsonSchema.schema,
+          },
+        },
+      }),
+    });
+  } catch (err) {
+    const isAbort =
+      err instanceof Error &&
+      (err.name === "AbortError" || err.name === "TimeoutError");
+    return {
+      ok: false,
+      model,
+      reason: isAbort ? "timeout" : "provider_error",
+    };
+  }
+
+  if (response.status === 429) {
+    return {
+      ok: false,
+      model,
+      reason: "rate_limited",
+      statusCode: 429,
+    };
+  }
+
+  if (!response.ok) {
+    return {
+      ok: false,
+      model,
+      reason: "provider_error",
+      statusCode: response.status,
+    };
+  }
+
+  let rawBody: unknown;
+  try {
+    rawBody = await response.json();
+  } catch {
+    return { ok: false, model, reason: "malformed_response" };
+  }
+
+  const content = (
+    rawBody as { choices?: Array<{ message?: { content?: unknown } }> }
+  )?.choices?.[0]?.message?.content;
+
+  if (typeof content !== "string" || !content.trim()) {
+    return { ok: false, model, reason: "malformed_response" };
+  }
+
+  let parsedJson: unknown;
+  try {
+    parsedJson = JSON.parse(content);
+  } catch {
+    return { ok: false, model, reason: "malformed_response" };
+  }
+
+  const validated = options.validator.safeParse(parsedJson);
+  if (!validated.success) {
+    return { ok: false, model, reason: "malformed_response" };
+  }
+
+  return {
+    ok: true,
+    data: validated.data,
+    model,
+  };
+}

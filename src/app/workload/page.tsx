@@ -29,6 +29,7 @@ import {
 import { useTheme } from "@/context/ThemeContext";
 import { useWorkload } from "@/context/WorkloadContext";
 import type { WorkloadInput } from "@/lib/types";
+import type { WorkloadProposalResult } from "@/lib/ai/fallback";
 import { validateWorkloadInput } from "@/lib/validation";
 
 export default function WorkloadConfiguratorPage() {
@@ -43,6 +44,7 @@ export default function WorkloadConfiguratorPage() {
   const [plainEnglish, setPlainEnglish] = useState("");
   const [parsingAi, setParsingAi] = useState(false);
   const [aiError, setAiError] = useState<string | null>(null);
+  const [aiProposal, setAiProposal] = useState<WorkloadProposalResult | null>(null);
 
   function applyTemplate(type: WorkloadType) {
     const tpl = WORKLOAD_TEMPLATES[type];
@@ -95,8 +97,8 @@ export default function WorkloadConfiguratorPage() {
       const data = await res.json();
       if (!res.ok) {
         setAiError(data.error || "Could not parse workload description.");
-      } else if (data.workload) {
-        setDraft(data.workload);
+      } else if (data.proposal) {
+        setAiProposal(data as WorkloadProposalResult);
         setErrors([]);
       }
     } catch {
@@ -166,11 +168,107 @@ export default function WorkloadConfiguratorPage() {
             disabled={parsingAi}
           >
             <Sparkles className="w-4 h-4" />
-            {parsingAi ? "Parsing..." : "Auto-Fill Form"}
+            {parsingAi ? "Parsing..." : "Propose Workload"}
           </GlassButton>
         </div>
         {aiError && (
           <p className="mt-2 text-xs text-[var(--text-primary)]">{aiError}</p>
+        )}
+        {aiProposal && (
+          <div className="mt-4 pt-4 border-t border-[var(--border-hairline)] space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span
+                className={`mono-badge ${
+                  aiProposal.aiUsed ? "mono-badge--solid" : ""
+                }`}
+              >
+                {aiProposal.aiUsed
+                  ? `Groq AI Proposal${aiProposal.model ? ` (${aiProposal.model})` : ""}`
+                  : "Rule-Based Fallback Proposal"}
+              </span>
+              <div className="flex gap-2">
+                <GlassButton
+                  type="button"
+                  size="sm"
+                  onClick={() => setAiProposal(null)}
+                >
+                  Discard
+                </GlassButton>
+                <GlassButton
+                  type="button"
+                  variant="primary"
+                  size="sm"
+                  onClick={() => {
+                    setDraft(aiProposal.proposal);
+                    setErrors([]);
+                    setAiProposal(null);
+                  }}
+                >
+                  Approve &amp; Apply Proposal
+                </GlassButton>
+              </div>
+            </div>
+
+            <p className="text-xs text-[var(--text-secondary)]">
+              {aiProposal.notice}
+            </p>
+
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+              <div className="p-2.5 rounded-[10px] border border-[var(--border-hairline)] bg-[var(--surface-input)]">
+                <span className="text-[var(--text-muted)] block">Type</span>
+                <span className="font-medium text-[var(--text-primary)]">
+                  {aiProposal.proposal.workloadType}
+                </span>
+              </div>
+              <div className="p-2.5 rounded-[10px] border border-[var(--border-hairline)] bg-[var(--surface-input)]">
+                <span className="text-[var(--text-muted)] block">Users</span>
+                <span className="font-medium tabular-nums text-[var(--text-primary)]">
+                  {aiProposal.proposal.users.toLocaleString("en-IN")}
+                </span>
+              </div>
+              <div className="p-2.5 rounded-[10px] border border-[var(--border-hairline)] bg-[var(--surface-input)]">
+                <span className="text-[var(--text-muted)] block">Storage / Egress</span>
+                <span className="font-medium tabular-nums text-[var(--text-primary)]">
+                  {aiProposal.proposal.storageGb} / {aiProposal.proposal.dataOutGb} GB
+                </span>
+              </div>
+              <div className="p-2.5 rounded-[10px] border border-[var(--border-hairline)] bg-[var(--surface-input)]">
+                <span className="text-[var(--text-muted)] block">Peak Rate</span>
+                <span className="font-medium tabular-nums text-[var(--text-primary)]">
+                  {Math.max(...aiProposal.proposal.trafficCurve)} req/s
+                </span>
+              </div>
+            </div>
+
+            {aiProposal.inferredFields.length > 0 && (
+              <div className="text-xs space-y-1">
+                <div className="font-medium text-[var(--text-secondary)]">
+                  Inferred Assumptions
+                </div>
+                <ul className="space-y-0.5 text-[var(--text-muted)]">
+                  {aiProposal.inferredFields.map((item) => (
+                    <li key={item.field}>
+                      • <span className="text-[var(--text-primary)]">{item.field}</span>:{" "}
+                      {item.value} — {item.assumption}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {aiProposal.clarificationQuestions.length > 0 && (
+              <div className="text-xs space-y-1">
+                <div className="font-medium text-[var(--text-secondary)]">
+                  Clarification Questions
+                </div>
+                <ul className="space-y-0.5 text-[var(--text-muted)]">
+                  {aiProposal.clarificationQuestions.map((q) => (
+                    <li key={q}>• {q}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
         )}
       </GlassCard>
 
@@ -196,7 +294,7 @@ export default function WorkloadConfiguratorPage() {
                 <div className="text-xs font-medium text-[var(--text-primary)]">
                   {type}
                 </div>
-                <div className="text-[11px] tabular-nums text-[var(--text-secondary)] mt-1">
+                <div className="text-[13px] tabular-nums text-[var(--text-secondary)] mt-1">
                   Peak {Math.max(...WORKLOAD_TEMPLATES[type].trafficCurve)} req/s
                 </div>
               </button>
@@ -208,7 +306,10 @@ export default function WorkloadConfiguratorPage() {
       <form onSubmit={handleApply} className="space-y-6">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <GlassCard panel className="lg:col-span-2 space-y-5">
-            <h2 className="text-base font-medium text-[var(--text-primary)]">
+            <h2
+              className="font-medium text-[var(--text-primary)]"
+              style={{ fontSize: "var(--type-card)" }}
+            >
               Workload Parameters
             </h2>
 
@@ -216,7 +317,7 @@ export default function WorkloadConfiguratorPage() {
               <div>
                 <label
                   htmlFor="wl-name"
-                  className="block text-xs text-[var(--text-secondary)] mb-1.5"
+                  className="block text-sm text-[var(--text-secondary)] mb-1.5"
                 >
                   Workload / Application Name
                 </label>
@@ -234,7 +335,7 @@ export default function WorkloadConfiguratorPage() {
               <div>
                 <label
                   htmlFor="wl-users"
-                  className="block text-xs text-[var(--text-secondary)] mb-1.5"
+                  className="block text-sm text-[var(--text-secondary)] mb-1.5"
                 >
                   Number of Users
                 </label>
@@ -295,13 +396,13 @@ export default function WorkloadConfiguratorPage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
-              <div className="flex items-center justify-between gap-3 p-4 rounded-[14px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)]">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-4 border-t border-[var(--border-hairline)]">
+              <div className="flex items-center justify-between gap-3">
                 <div>
-                  <div className="text-sm font-medium text-[var(--text-primary)]">
+                  <div className="text-base font-medium text-[var(--text-primary)]">
                     Requires OS-Level Control?
                   </div>
-                  <div className="text-xs text-[var(--text-secondary)] mt-0.5">
+                  <div className="text-sm text-[var(--text-secondary)] mt-0.5">
                     Root access or custom binaries
                   </div>
                 </div>
@@ -314,12 +415,12 @@ export default function WorkloadConfiguratorPage() {
                 />
               </div>
 
-              <div className="flex items-center justify-between gap-3 p-4 rounded-[14px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)]">
+              <div className="flex items-center justify-between gap-3 sm:pl-6 sm:border-l border-[var(--border-hairline)]">
                 <div>
-                  <div className="text-sm font-medium text-[var(--text-primary)]">
+                  <div className="text-base font-medium text-[var(--text-primary)]">
                     Must Data Remain on Campus?
                   </div>
-                  <div className="text-xs text-[var(--text-secondary)] mt-0.5">
+                  <div className="text-sm text-[var(--text-secondary)] mt-0.5">
                     Strict institutional residency
                   </div>
                 </div>
@@ -412,7 +513,7 @@ export default function WorkloadConfiguratorPage() {
               >
                 <label
                   htmlFor={`wl-hour-${hour}`}
-                  className="block text-[10px] tabular-nums text-[var(--text-muted)] mb-1"
+                  className="block text-xs tabular-nums text-[var(--text-muted)] mb-1"
                 >
                   {String(hour).padStart(2, "0")}:00
                 </label>

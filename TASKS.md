@@ -57,5 +57,9 @@
 - [x] Phase G UX & Accessibility: `:focus-visible` rings, `aria-label` & `htmlFor` fixes (`100` a11y on `/dashboard` & `/workload`), `320px` small-mobile check, scenario search/sort, `docs/UX_AUDIT.md`
 - [ ] Push Phase F/F.1/G changes and measure `dub1` production `/health` latency (pending deadline check & approval)
 - [x] Integrate RupeeOS Monochrome Liquid Glass design system (`design-reference/`) across all 11 pages
-- [ ] Visual browser screenshot verification
+- [x] Website Redesign (`CLOUDWISE_FRONTEND_BRIEF.md`): customer-facing editorial shell (`SiteHeader`, `SiteFooter`, `AppShell`), `/images/cloudwise-hero.webp` split hero on `/`, `"Your cloud plan"` dashboard, `impeccable detect` (0 anti-patterns on `/`), Lighthouse `100` Accessibility/Best Practices/SEO
+- [x] Final Design System Unification (`beeba27` Monochrome Liquid Glass tokens, floating pill navbar, original hero + live preview + supporting server artwork, hybrid `WorkspaceSidebar` 220px/64px + mobile drawer, beginner tooltips, 5-step `JourneyBar`, `design-reference/CLOUDWISE_UNIFIED_SYSTEM.md`)
+- [x] Phase H: CloudWise AI (`/assistant`, upgraded `/api/parse-workload` with approval workflow & inferred assumptions, `/api/ai/assistant`, Groq structured JSON client, durable PostgreSQL rate limiting `002_ai_rate_limits.sql`, deterministic fallback, `docs/AI_ASSISTANT.md`, mocked AI & security tests)
+- [x] Phase H.1: Animated Liquid Glass Website (`LiquidGlass` UI primitives, specular edges, pointer-responsive lighting, scroll reveals, WCAG AA `--text-muted` `#91919c`, Lighthouse `99` on `/` & `/workload`, `100` Accessibility/Best Practices/SEO)
+- [x] Visual browser screenshot verification (`1440×900`, `900×1024`, `390×844`, `320×700` dark & light themes)
 - [ ] GitHub / Supabase / Vercel deployment (requires user's Supabase `DATABASE_URL`, `ABES_ROLL_NO`, and GitHub/Vercel credentials)

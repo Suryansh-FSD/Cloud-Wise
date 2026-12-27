@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { GlassCard } from "@/components/ui/Glass";
+import { InfoTooltip } from "@/components/ui/InfoTooltip";
 import { useWorkload } from "@/context/WorkloadContext";
 
 export default function RecommendationPage() {
@@ -59,8 +60,19 @@ export default function RecommendationPage() {
             <GlassCard key={card.title} panel className="space-y-5">
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <div className="text-[11px] font-medium uppercase tracking-[0.05em] text-[var(--text-muted)]">
+                  <div className="text-[11px] font-medium uppercase tracking-[0.05em] text-[var(--text-muted)] inline-flex items-center">
                     {card.title}
+                    {card.title === "Recommended Service Model" ? (
+                      <InfoTooltip
+                        label="IaaS, PaaS, and SaaS"
+                        explanation="IaaS = rent virtual servers with OS control. PaaS = managed app hosting without OS maintenance. SaaS = ready-made software billed per user."
+                      />
+                    ) : (
+                      <InfoTooltip
+                        label="Deployment Models"
+                        explanation="Public cloud runs on shared provider hardware; Private keeps data isolated on campus; Hybrid mixes both; Community shares infrastructure across partner institutions."
+                      />
+                    )}
                   </div>
                   <div
                     className="mt-2 font-medium text-[var(--text-primary)] tracking-[-0.03em]"

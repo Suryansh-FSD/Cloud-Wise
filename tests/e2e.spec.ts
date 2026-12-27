@@ -11,6 +11,7 @@ const CORE_ROUTES = [
   "/compare",
   "/how-we-decide",
   "/api-docs",
+  "/assistant",
   "/account",
 ];
 
@@ -135,6 +136,23 @@ test.describe("CloudWise E2E Production QA", () => {
 
     const unauth = await request.get("/api/scenarios");
     expect(unauth.status()).toBe(401);
+
+    const unauthAi = await request.post("/api/ai/assistant", {
+      data: {
+        message: "Explain PaaS",
+        workload: {
+          workloadName: "Test App",
+          users: 100,
+          workloadType: "College ERP",
+          trafficCurve: Array(24).fill(20),
+          storageGb: 50,
+          dataOutGb: 50,
+          osControlRequired: false,
+          campusDataRequired: false,
+        },
+      },
+    });
+    expect(unauthAi.status()).toBe(401);
   });
 
   test("responsive viewports: zero horizontal overflow on desktop, tablet, mobile", async ({
@@ -157,5 +175,84 @@ test.describe("CloudWise E2E Production QA", () => {
         expect(overflow, `${vp.name} overflow on ${route}`).toBe(false);
       }
     }
+
+    // Verify hero image loaded on / and mobile navigation disclosure works
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/", { waitUntil: "networkidle" });
+    const heroLoaded = await page.evaluate(() => {
+      const img = document.querySelector('img[alt="Silver server modules framed by glass."]');
+      return img instanceof HTMLImageElement && img.complete && img.naturalWidth > 0;
+    });
+    expect(heroLoaded, "Hero image naturalWidth > 0").toBe(true);
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    const menuBtn = page.getByRole("button", { name: "Open navigation menu" });
+    await menuBtn.click();
+    await expect(page.getByRole("button", { name: "Close navigation menu" })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("button", { name: "Open navigation menu" })).toBeVisible();
+  });
+
+  test("hybrid workspace sidebar, collapse persistence, mobile drawer, tooltips and guided journey", async ({
+    page,
+  }) => {
+    // Landing page must NOT have a workspace sidebar
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/", { waitUntil: "domcontentloaded" });
+    await expect(page.locator('aside[aria-label="Workspace navigation"]')).toHaveCount(0);
+
+    // Functional page has expanded sidebar (220px) and remembers collapsed state (64px)
+    await page.goto("/dashboard", { waitUntil: "domcontentloaded" });
+    const sidebar = page.locator('aside[aria-label="Workspace navigation"]').first();
+    await expect(sidebar).toBeVisible();
+    await expect(sidebar).toHaveAttribute("data-collapsed", "false");
+
+    await page.getByRole("button", { name: "Collapse sidebar" }).click();
+    await expect(sidebar).toHaveAttribute("data-collapsed", "true");
+
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await expect(
+      page.locator('aside[aria-label="Workspace navigation"]').first(),
+    ).toHaveAttribute("data-collapsed", "true");
+
+    await page.getByRole("button", { name: "Expand sidebar" }).click();
+    await expect(
+      page.locator('aside[aria-label="Workspace navigation"]').first(),
+    ).toHaveAttribute("data-collapsed", "false");
+
+    // Tooltip interaction
+    await page.getByRole("button", { name: "Explain IaaS, PaaS, and SaaS" }).click();
+    await expect(page.getByRole("tooltip")).toBeVisible();
+
+    // Guided journey next-step link
+    await page.getByRole("link", { name: /Next: Configure Workload/i }).click();
+    await expect(page).toHaveURL(/\/workload/);
+    await page.getByRole("link", { name: /Next: Get Recommendation/i }).click();
+    await expect(page).toHaveURL(/\/recommendation/);
+
+    // Mobile slide-out workspace drawer
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.getByRole("button", { name: "Open workspace navigation" }).click();
+    await expect(page.getByRole("button", { name: "Close workspace navigation" })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("button", { name: "Close workspace navigation" })).toHaveCount(0);
+  });
+
+  test("CloudWise AI page & workload proposal approval workflow", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/workload", { waitUntil: "domcontentloaded" });
+    await page
+      .getByLabel("Describe workload in plain English")
+      .fill("Student portal for 1500 users, 300 GB storage, 180 req/s peak");
+    await page.getByRole("button", { name: /Propose Workload/i }).click();
+    await expect(page.getByText(/Rule-Based Fallback Proposal/i)).toBeVisible();
+    await page.getByRole("button", { name: /Approve & Apply Proposal/i }).click();
+    await expect(page.locator("#wl-users")).toHaveValue("1500");
+
+    await page.goto("/assistant", { waitUntil: "domcontentloaded" });
+    await expect(page.getByText(/External AI Disclosure/i)).toBeVisible();
+    await expect(page.getByText(/Sign in required for CloudWise AI/i)).toBeVisible();
   });
 });

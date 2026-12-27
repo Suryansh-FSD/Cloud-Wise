@@ -16,6 +16,7 @@ import {
 } from "recharts";
 import { AppShell } from "@/components/AppShell";
 import { GlassButton, GlassCard } from "@/components/ui/Glass";
+import { InfoTooltip } from "@/components/ui/InfoTooltip";
 import { useTheme } from "@/context/ThemeContext";
 import { useWorkload } from "@/context/WorkloadContext";
 import { downloadScenarioPdf } from "@/lib/pdf-report";
@@ -174,18 +175,21 @@ export default function CostComparisonPage() {
                   name="Compute"
                   stackId="a"
                   fill={primaryStroke}
+                  isAnimationActive={false}
                 />
                 <Bar
                   dataKey="storageInr"
                   name="Storage"
                   stackId="a"
                   fill={secondaryStroke}
+                  isAnimationActive={false}
                 />
                 <Bar
                   dataKey="transferInr"
                   name="Egress"
                   stackId="a"
                   fill={tertiaryStroke}
+                  isAnimationActive={false}
                 />
               </BarChart>
             </ResponsiveContainer>
@@ -196,7 +200,11 @@ export default function CostComparisonPage() {
           <div className="flex items-center justify-between mb-1">
             <h2 className="text-base font-medium text-[var(--text-primary)] flex items-center gap-2">
               <TrendingUp className="w-4 h-4" strokeWidth={1.85} />
-              On-Premise vs Cloud Break-Even
+              <span>On-Premise vs Cloud Break-Even</span>
+              <InfoTooltip
+                label="Break-Even Period"
+                explanation="The month when the cumulative cost of renting cloud servers catches up to buying and maintaining your own physical server."
+              />
             </h2>
             <span className="mono-badge tabular-nums">
               {breakEven.breakEvenMonth
@@ -253,7 +261,11 @@ export default function CostComparisonPage() {
         <GlassCard panel className="space-y-3">
           <div className="flex items-center gap-2 text-base font-medium text-[var(--text-primary)]">
             <Layers className="w-4 h-4" strokeWidth={1.85} />
-            Mixed Reserved + On-Demand IaaS Plan
+            <span>Mixed Reserved + On-Demand IaaS Plan</span>
+            <InfoTooltip
+              label="Reserved Instances"
+              explanation="Reserved instances lock in steady baseline capacity at a 40% discount, while On-Demand instances handle occasional traffic spikes."
+            />
           </div>
           <p className="text-xs text-[var(--text-secondary)]">
             Cheapest combination of base-load Reserved instances (40% off) plus

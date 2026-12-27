@@ -26,7 +26,8 @@ import {
 } from "recharts";
 import { AppShell } from "@/components/AppShell";
 import { SaveScenarioModal } from "@/components/SaveScenarioModal";
-import { GlassButton, GlassCard } from "@/components/ui/Glass";
+import { AnimatedMetric, GlassButton, GlassCard } from "@/components/ui/Glass";
+import { InfoTooltip } from "@/components/ui/InfoTooltip";
 import { useTheme } from "@/context/ThemeContext";
 import { useWorkload } from "@/context/WorkloadContext";
 import { downloadScenarioPdf } from "@/lib/pdf-report";
@@ -40,11 +41,11 @@ export default function DashboardPage() {
   const primaryBar = theme === "dark" ? "#FAFAFA" : "#09090B";
   const secondaryBar = theme === "dark" ? "#52525B" : "#A1A1AA";
   const gridStroke = theme === "dark" ? "rgba(255,255,255,0.08)" : "rgba(9,9,11,0.08)";
-  const axisFill = "#71717A";
+  const axisFill = theme === "dark" ? "#a6a6b2" : "#52525b";
 
   return (
     <AppShell
-      title="CloudWise Dashboard"
+      title="Your cloud plan"
       subtitle={`${workload.workloadName} (${workload.workloadType}) • ${workload.users.toLocaleString("en-IN")} users`}
       actions={
         <>
@@ -78,75 +79,101 @@ export default function DashboardPage() {
     >
       {/* KPI Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6 stagger-grid">
-        <GlassCard interactive>
-          <div className="flex items-center justify-between text-xs text-[var(--text-secondary)]">
-            <span>Recommended Stack</span>
-            <Compass className="w-4 h-4 text-[var(--text-primary)]" strokeWidth={1.85} />
-          </div>
-          <div
-            className="mt-2 font-medium text-[var(--text-primary)] tracking-[-0.02em]"
-            style={{ fontSize: "var(--type-section)" }}
-          >
-            {recommendation.serviceModel.recommendedModel} •{" "}
-            {recommendation.deploymentModel.recommendedModel}
+        <GlassCard interactive className="flex flex-col justify-between">
+          <div>
+            <div className="flex items-center justify-between text-xs text-[var(--text-secondary)]">
+              <span className="inline-flex items-center">
+                Recommended Stack
+                <InfoTooltip
+                  label="IaaS, PaaS, and SaaS"
+                  explanation="IaaS rents raw virtual servers; PaaS manages the server & runtime for your code; SaaS provides ready-to-use software billed per user."
+                />
+              </span>
+              <Compass className="w-4 h-4 text-[var(--text-primary)]" strokeWidth={1.85} />
+            </div>
+            <div
+              className="mt-2 font-medium text-[var(--text-primary)] tracking-[-0.02em]"
+              style={{ fontSize: "var(--type-section)" }}
+            >
+              {recommendation.serviceModel.recommendedModel} •{" "}
+              {recommendation.deploymentModel.recommendedModel}
+            </div>
           </div>
           <Link
             href="/recommendation"
-            className="mt-3 inline-flex items-center gap-1 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+            className="mt-2 inline-flex items-center gap-1 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
           >
             View reasoning <ArrowUpRight className="w-3.5 h-3.5" />
           </Link>
         </GlassCard>
 
-        <GlassCard interactive>
-          <div className="flex items-center justify-between text-xs text-[var(--text-secondary)]">
-            <span>Cheapest Monthly Option</span>
-            <IndianRupee className="w-4 h-4 text-[var(--text-primary)]" strokeWidth={1.85} />
+        <GlassCard interactive className="flex flex-col justify-between">
+          <div>
+            <div className="flex items-center justify-between text-xs text-[var(--text-secondary)]">
+              <span>Cheapest Monthly Option</span>
+              <IndianRupee className="w-4 h-4 text-[var(--text-primary)]" strokeWidth={1.85} />
+            </div>
+            <div
+              className="mt-2 font-medium tabular-nums text-[var(--text-primary)] tracking-[-0.03em]"
+              style={{ fontSize: "var(--type-balance)" }}
+            >
+              ₹<AnimatedMetric value={costComparison.cheapestMonthlyInr} />
+            </div>
           </div>
-          <div
-            className="mt-2 font-medium tabular-nums text-[var(--text-primary)] tracking-[-0.03em]"
-            style={{ fontSize: "var(--type-balance)" }}
-          >
-            ₹{costComparison.cheapestMonthlyInr.toLocaleString("en-IN")}
-          </div>
-          <div className="mt-1 text-xs text-[var(--text-secondary)]">
+          <div className="mt-2 text-sm text-[var(--text-secondary)] truncate" title={`${costComparison.cheapestOptionLabel} (saves ${costComparison.maxSavingsPct}%)`}>
             {costComparison.cheapestOptionLabel} (saves{" "}
             {costComparison.maxSavingsPct}%)
           </div>
         </GlassCard>
 
-        <GlassCard interactive>
-          <div className="flex items-center justify-between text-xs text-[var(--text-secondary)]">
-            <span>Elastic Scaling Savings</span>
-            <Activity className="w-4 h-4 text-[var(--text-primary)]" strokeWidth={1.85} />
+        <GlassCard interactive className="flex flex-col justify-between">
+          <div>
+            <div className="flex items-center justify-between text-xs text-[var(--text-secondary)]">
+              <span className="inline-flex items-center">
+                Elastic Scaling Savings
+                <InfoTooltip
+                  label="Elasticity"
+                  explanation="Elasticity automatically adds servers during busy hours and removes them during quiet hours so you only pay for what you use."
+                />
+              </span>
+              <Activity className="w-4 h-4 text-[var(--text-primary)]" strokeWidth={1.85} />
+            </div>
+            <div
+              className="mt-2 font-medium tabular-nums text-[var(--text-primary)] tracking-[-0.03em]"
+              style={{ fontSize: "var(--type-balance)" }}
+            >
+              ₹<AnimatedMetric value={elasticity.monthlySavingsInr} />
+              <span className="text-sm font-normal text-[var(--text-muted)]">
+                /mo
+              </span>
+            </div>
           </div>
-          <div
-            className="mt-2 font-medium tabular-nums text-[var(--text-primary)] tracking-[-0.03em]"
-            style={{ fontSize: "var(--type-balance)" }}
-          >
-            ₹{elasticity.monthlySavingsInr.toLocaleString("en-IN")}
-            <span className="text-xs font-normal text-[var(--text-muted)]">
-              /mo
-            </span>
-          </div>
-          <div className="mt-1 text-xs text-[var(--text-secondary)]">
+          <div className="mt-2 text-sm text-[var(--text-secondary)]">
             {elasticity.savingsPct}% saved vs {elasticity.fixedPeakInstances}{" "}
             fixed peak
           </div>
         </GlassCard>
 
-        <GlassCard interactive>
-          <div className="flex items-center justify-between text-xs text-[var(--text-secondary)]">
-            <span>SLA Breach Hours (24h)</span>
-            <AlertTriangle className="w-4 h-4 text-[var(--text-primary)]" strokeWidth={1.85} />
+        <GlassCard interactive className="flex flex-col justify-between">
+          <div>
+            <div className="flex items-center justify-between text-xs text-[var(--text-secondary)]">
+              <span className="inline-flex items-center">
+                SLA Breach Hours (24h)
+                <InfoTooltip
+                  label="SLA Breaches"
+                  explanation="Hours when incoming user demand exceeds the maximum capacity of your currently running servers while new servers are still starting up."
+                />
+              </span>
+              <AlertTriangle className="w-4 h-4 text-[var(--text-primary)]" strokeWidth={1.85} />
+            </div>
+            <div
+              className="mt-2 font-medium tabular-nums text-[var(--text-primary)] tracking-[-0.03em]"
+              style={{ fontSize: "var(--type-balance)" }}
+            >
+              {elasticity.slaBreachHours24h} hrs
+            </div>
           </div>
-          <div
-            className="mt-2 font-medium tabular-nums text-[var(--text-primary)] tracking-[-0.03em]"
-            style={{ fontSize: "var(--type-balance)" }}
-          >
-            {elasticity.slaBreachHours24h} hrs
-          </div>
-          <div className="mt-1 text-xs text-[var(--text-secondary)]">
+          <div className="mt-2 text-xs text-[var(--text-secondary)]">
             {breakEven.breakEvenMonth
               ? `On-prem break-even: Month ${breakEven.breakEvenMonth}`
               : "On-prem: >48 months break-even"}
@@ -179,10 +206,10 @@ export default function DashboardPage() {
                 <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} />
                 <XAxis
                   dataKey="label"
-                  tick={{ fill: axisFill, fontSize: 11 }}
+                  tick={{ fill: axisFill, fontSize: 12 }}
                   tickFormatter={(v: string) => v.split(" ")[0]}
                 />
-                <YAxis tick={{ fill: axisFill, fontSize: 11 }} />
+                <YAxis tick={{ fill: axisFill, fontSize: 12 }} />
                 <Tooltip
                   contentStyle={{
                     backgroundColor: "var(--surface-dialog)",
@@ -301,7 +328,7 @@ export default function DashboardPage() {
             <div className="text-sm font-medium text-[var(--text-primary)]">
               Recommended Next Actions
             </div>
-            <p className="text-xs text-[var(--text-secondary)] mt-1.5">
+            <p className="text-xs text-[var(--text-secondary)] mt-1.5 max-w-[68ch]">
               {elasticity.slaBreachHours24h > 0
                 ? `${elasticity.slaBreachHours24h} SLA breach hour(s) detected under reactive +1/hr scaling. Inspect the Simulator or consider Reserved base capacity.`
                 : "Zero physical SLA breaches under reactive scaling. Save this scenario to compare against alternative templates."}

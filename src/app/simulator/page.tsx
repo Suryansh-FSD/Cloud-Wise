@@ -20,6 +20,7 @@ import {
 } from "recharts";
 import { AppShell } from "@/components/AppShell";
 import { GlassButton, GlassCard } from "@/components/ui/Glass";
+import { InfoTooltip } from "@/components/ui/InfoTooltip";
 import { useTheme } from "@/context/ThemeContext";
 import { useWorkload } from "@/context/WorkloadContext";
 import { ABES_SYSTEM_PARAMS as params } from "@/config/cloud-config";
@@ -106,8 +107,12 @@ export default function ElasticitySimulatorPage() {
 
       <GlassCard panel className="mb-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="font-medium">
+          <h2 className="font-medium inline-flex items-center">
             Reactive (+1 instance/hr) vs Theoretical Benchmark (Ideal Forecast)
+            <InfoTooltip
+              label="Target Utilization (70%)"
+              explanation="CloudWise scales up whenever traffic exceeds 70% of an instance's raw capacity (105 req/s of 150 req/s) to leave 30% safety headroom."
+            />
           </h2>
           <div className="flex gap-2">
             {[false, true].map((flag) => (
@@ -173,7 +178,13 @@ export default function ElasticitySimulatorPage() {
 
         <GlassCard interactive>
           <div className="flex items-center justify-between text-xs text-[var(--text-secondary)]">
-            <span>Fixed Over-Provision Waste</span>
+            <span className="inline-flex items-center">
+              Fixed Over-Provision Waste
+              <InfoTooltip
+                label="Over-Provisioning"
+                explanation="Paying for idle server capacity during quiet hours when you keep enough servers running all day to survive peak traffic."
+              />
+            </span>
             <TrendingDown className="w-4 h-4" strokeWidth={1.85} />
           </div>
           <div
@@ -189,7 +200,13 @@ export default function ElasticitySimulatorPage() {
 
         <GlassCard interactive>
           <div className="flex items-center justify-between text-xs text-[var(--text-secondary)]">
-            <span>SLA Breach Hours (24h)</span>
+            <span className="inline-flex items-center">
+              SLA Breach Hours (24h)
+              <InfoTooltip
+                label="SLA Breaches"
+                explanation="Hours where demand exceeds physical server capacity (150 req/s × running instances) because new servers take 1 hour to start."
+              />
+            </span>
             <AlertTriangle className="w-4 h-4" strokeWidth={1.85} />
           </div>
           <div

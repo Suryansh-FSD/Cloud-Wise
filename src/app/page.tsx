@@ -1,83 +1,109 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
+import { ArrowRight, BookOpen, Sliders } from "lucide-react";
+import { SiteHeader } from "@/components/SiteHeader";
+import { SiteFooter } from "@/components/SiteFooter";
 import {
-  Activity,
-  ArrowRight,
-  BarChart3,
-  BookOpen,
-  Cloud,
-  Compass,
-  Database,
-  FileText,
-  Menu,
-  Moon,
-  ShieldCheck,
-  Sliders,
-  Sparkles,
-  Sun,
-  X,
-} from "lucide-react";
-import { useTheme } from "@/context/ThemeContext";
+  AnimatedMetric,
+  LiquidGlassCard,
+  LiquidGlassTabs,
+} from "@/components/ui/LiquidGlass";
+import { useWorkload } from "@/context/WorkloadContext";
+import { ABES_SYSTEM_PARAMS as params } from "@/config/cloud-config";
 
-const FEATURES = [
+const CAPABILITIES = [
   {
-    icon: Compass,
-    title: "Deterministic Model Advisor",
-    desc: "Transparent rule engine recommending IaaS, PaaS, or SaaS and Public, Private, Hybrid, or Community deployment.",
+    title: "Service & Deployment Model Advisor",
+    desc: "Evaluates OS control, campus residency, and multi-tenant needs to recommend IaaS, PaaS, or SaaS across Public, Private, Hybrid, or Community clouds.",
     href: "/recommendation",
   },
   {
-    icon: BarChart3,
-    title: "5-Way Monthly Cost Engine",
-    desc: "Compares On-Demand IaaS, Reserved IaaS (40% off), PaaS, SaaS, and 36-month amortised On-Premise.",
+    title: "Five-Way Monthly Cost Engine",
+    desc: "Compares On-Demand IaaS, Reserved IaaS (40% off), PaaS, SaaS, and 36-month amortised On-Premise with compute, storage, and transfer separated.",
     href: "/cost-comparison",
   },
   {
-    icon: Activity,
     title: "24-Hour Elasticity Simulator",
-    desc: "Models 70% target utilisation, minimum 1 instance, and the official 1-hour scale-up delay with SLA breach detection.",
+    desc: "Models 70% target utilisation, minimum 1 instance, and the 1-hour PaaS scale-up delay to surface SLA breach hours and dynamic scaling savings.",
     href: "/simulator",
   },
   {
-    icon: Database,
-    title: "Supabase PostgreSQL Scenarios",
-    desc: "Persist, edit, delete, and share scenarios via /scenario/[id] with full calculation snapshots.",
+    title: "Private Scenarios & Side-by-Side Comparison",
+    desc: "Save full calculation snapshots to your account, compare any two workloads, export PDF reports, or share revocable read-only links.",
     href: "/scenarios",
   },
   {
-    icon: FileText,
-    title: "Break-Even & PDF Reports",
-    desc: "48-month On-Premise break-even curves, Mixed Reserved + On-Demand optimizer, and one-click PDF export.",
+    title: "Break-Even & Mixed Capacity Optimizer",
+    desc: "Tracks when On-Premise hardware breaks even over 48 months and finds the cheapest mix of Reserved base and On-Demand peak VMs.",
     href: "/cost-comparison",
   },
   {
-    icon: Sparkles,
-    title: "Plain English Workload Parser",
-    desc: "Describe your campus or startup app in plain English to auto-populate all 24 hourly traffic values.",
-    href: "/workload",
+    title: "CloudWise AI & Workload Proposal Parser",
+    desc: "Describe your workload in plain English to generate a validated proposal for review, or ask CloudWise AI grounded questions.",
+    href: "/assistant",
   },
 ];
 
-import { useWorkload } from "@/context/WorkloadContext";
-import { ABES_SYSTEM_PARAMS as params } from "@/config/cloud-config";
+const SHOWCASE_TABS = [
+  { id: "overview", label: "Overview" },
+  { id: "costs", label: "Cost Engine" },
+  { id: "elastic", label: "Elasticity" },
+] as const;
+
+function RevealSection({
+  id,
+  className = "",
+  children,
+}: {
+  id?: string;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  const ref = useRef<HTMLElement | null>(null);
+  const [revealed, setRevealed] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      Promise.resolve().then(() => setRevealed(true));
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setRevealed(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.08, rootMargin: "0px 0px -30px 0px" },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <section
+      id={id}
+      ref={ref}
+      style={{ contentVisibility: "auto", containIntrinsicSize: "460px" }}
+      className={`reveal-section ${revealed ? "is-revealed" : ""} ${className}`}
+    >
+      {children}
+    </section>
+  );
+}
+
 export default function LandingPage() {
   const { workload, estimate } = useWorkload();
   const sim = estimate.elasticity;
-  const { theme, toggleTheme } = useTheme();
-  const [scrolled, setScrolled] = useState(false);
-  const [drawerOpen, setDrawerOpen] = useState(false);
-  const [showcaseTab, setShowcaseTab] = useState<
-    "overview" | "costs" | "elastic"
-  >("overview");
+  const [showcaseTab, setShowcaseTab] = useState<"overview" | "costs" | "elastic">(
+    "overview",
+  );
   const showcaseRef = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 28);
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+  const artworkRef = useRef<HTMLDivElement | null>(null);
 
   function handleShowcaseMove(e: React.MouseEvent<HTMLDivElement>) {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -86,7 +112,7 @@ export default function LandingPage() {
     const rect = el.getBoundingClientRect();
     const x = (e.clientX - rect.left) / rect.width - 0.5;
     const y = (e.clientY - rect.top) / rect.height - 0.5;
-    el.style.transform = `perspective(1200px) rotateX(${(-y * 2.4).toFixed(2)}deg) rotateY(${(x * 2.4).toFixed(2)}deg)`;
+    el.style.transform = `perspective(1200px) rotateX(${(-y * 2).toFixed(2)}deg) rotateY(${(x * 2).toFixed(2)}deg)`;
   }
 
   function handleShowcaseLeave() {
@@ -96,155 +122,41 @@ export default function LandingPage() {
     }
   }
 
+  function handleArtworkMove(e: React.PointerEvent<HTMLDivElement>) {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const el = artworkRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width - 0.5) * 12;
+    const y = ((e.clientY - rect.top) / rect.height - 0.5) * 12;
+    el.style.transform = `translate3d(${(-x).toFixed(1)}px, ${(-y).toFixed(1)}px, 0) scale(1.02)`;
+  }
+
+  function handleArtworkLeave() {
+    if (artworkRef.current) {
+      artworkRef.current.style.transform = "translate3d(0, 0, 0) scale(1)";
+    }
+  }
+
   return (
-    <div className="min-h-screen relative overflow-x-hidden">
-      {/* Ambient Monochrome Orbs */}
-      <div
-        className="lg-orb--1 pointer-events-none fixed -top-32 left-[-10%] w-[520px] h-[520px] rounded-full opacity-35 blur-[110px]"
-        style={{
-          background:
-            "radial-gradient(circle, rgba(255,255,255,0.14), transparent 70%)",
-        }}
-      />
-      <div
-        className="lg-orb--2 pointer-events-none fixed bottom-[-18%] right-[-8%] w-[560px] h-[560px] rounded-full opacity-30 blur-[120px]"
-        style={{
-          background:
-            "radial-gradient(circle, rgba(255,255,255,0.10), transparent 70%)",
-        }}
-      />
+    <div className="min-h-screen relative overflow-x-clip flex flex-col">
+      <SiteHeader />
 
-      {/* Floating Pill Navbar */}
-      <div className="sticky top-4 z-50 px-4">
-        <header
-          className={`mx-auto max-w-[1140px] rounded-full border border-[var(--border-glass)] bg-[var(--surface-sidebar)] backdrop-blur-2xl shadow-[var(--shadow-sm)] transition-all duration-200 flex items-center justify-between ${
-            scrolled ? "px-5 py-2.5" : "px-6 py-3.5"
-          }`}
-        >
-          <Link href="/" className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-[10px] bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] flex items-center justify-center">
-              <Cloud className="w-4 h-4" strokeWidth={1.85} />
-            </div>
-            <span className="font-medium text-sm tracking-tight text-[var(--text-primary)]">
-              CloudWise
-            </span>
-          </Link>
-
-          <nav className="hidden md:flex items-center gap-6 text-sm text-[var(--text-secondary)]">
-            <a
-              href="#features"
-              className="hover:text-[var(--text-primary)] transition-colors"
-            >
-              Features
-            </a>
-            <a
-              href="#showcase"
-              className="hover:text-[var(--text-primary)] transition-colors"
-            >
-              Showcase
-            </a>
-            <a
-              href="#how-it-works"
-              className="hover:text-[var(--text-primary)] transition-colors"
-            >
-              How it works
-            </a>
-            <Link
-              href="/api-docs"
-              className="hover:text-[var(--text-primary)] transition-colors"
-            >
-              API Docs
-            </Link>
-          </nav>
-
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={toggleTheme}
-              className="glass-icon-btn !w-9 !h-9"
-              aria-label="Toggle theme"
-            >
-              {theme === "dark" ? (
-                <Sun className="w-4 h-4" />
-              ) : (
-                <Moon className="w-4 h-4" />
-              )}
-            </button>
-            <Link
-              href="/workload"
-              className="hidden sm:inline-flex glass-btn glass-btn--primary glass-btn--sm !rounded-full !px-4"
-            >
-              Get Started
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-            <button
-              type="button"
-              onClick={() => setDrawerOpen((v) => !v)}
-              className="md:hidden glass-icon-btn !w-9 !h-9"
-              aria-label="Menu"
-            >
-              {drawerOpen ? (
-                <X className="w-4 h-4" />
-              ) : (
-                <Menu className="w-4 h-4" />
-              )}
-            </button>
-          </div>
-        </header>
-
-        {drawerOpen && (
-          <div className="md:hidden mx-auto max-w-[1140px] mt-2 glass-card p-4 flex flex-col gap-2">
-            <a
-              href="#features"
-              onClick={() => setDrawerOpen(false)}
-              className="glass-nav-item"
-            >
-              Features
-            </a>
-            <a
-              href="#showcase"
-              onClick={() => setDrawerOpen(false)}
-              className="glass-nav-item"
-            >
-              Showcase
-            </a>
-            <a
-              href="#how-it-works"
-              onClick={() => setDrawerOpen(false)}
-              className="glass-nav-item"
-            >
-              How it works
-            </a>
-            <Link
-              href="/dashboard"
-              className="glass-btn glass-btn--primary mt-1"
-            >
-              Open Dashboard
-            </Link>
-          </div>
-        )}
-      </div>
-
-      {/* Main Container */}
-      <main className="relative z-10 max-w-[1180px] mx-auto px-6">
+      <main className="relative z-10 flex-1 w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8">
         {/* Hero */}
-        <section className="pt-16 pb-20 grid grid-cols-1 lg:grid-cols-[1.02fr_1.08fr] gap-12 items-center">
-          <div>
-            <div className="mono-badge mb-6">
-              <span>ABES Cloud Hackathon 2026 • Problem 2</span>
-            </div>
-
+        <section className="pt-14 pb-20 grid grid-cols-1 lg:grid-cols-[1.04fr_1.06fr] gap-12 items-center">
+          <div className="hero-stagger">
             <h1
-              className="font-medium text-[var(--text-primary)] tracking-[-0.03em] leading-[1.06]"
+              className="font-medium text-[var(--text-primary)] tracking-[-0.03em] leading-[1.08]"
               style={{ fontSize: "var(--type-hero)" }}
             >
               Intelligent Cloud Service-Model &amp; Cost Advisor
             </h1>
 
-            <p className="mt-5 text-base text-[var(--text-secondary)] leading-relaxed max-w-xl">
-              Built for startups and ABES incubation-cell businesses. Model
-              24-hour traffic curves, compare IaaS, PaaS, SaaS, and On-Premise
-              costs, and simulate elastic scaling with 1-hour delay detection.
+            <p className="mt-5 text-base text-[var(--text-secondary)] leading-[1.6] max-w-[56ch] text-pretty">
+              Built for startups and campus teams. Model 24-hour traffic curves,
+              compare IaaS, PaaS, SaaS, and On-Premise monthly costs, and
+              simulate elastic scaling with 1-hour scale-up delay detection.
             </p>
 
             <div className="mt-8 flex flex-wrap gap-3">
@@ -265,15 +177,18 @@ export default function LandingPage() {
             </div>
           </div>
 
-          {/* Floating Hero Preview Card */}
-          <div className="relative">
-            <div className="glass-card glass-card--panel lg-float-slow space-y-5">
-              <div className="flex items-center justify-between">
+          {/* Floating Hero Live Simulation Preview Card */}
+          <div className="hero-preview-enter">
+            <LiquidGlassCard panel specular className="space-y-6">
+              <div className="flex items-center justify-between gap-3 pb-4 border-b border-[var(--border-hairline)]">
                 <div>
-                  <div className="text-[11px] uppercase tracking-[0.05em] text-[var(--text-muted)]">
-                    Active Simulation • ABES Rate Card
+                  <div className="text-sm text-[var(--text-muted)]">
+                    Active Simulation · {workload.workloadType}
                   </div>
-                  <div className="text-lg font-medium text-[var(--text-primary)] mt-0.5">
+                  <div
+                    className="font-medium text-[var(--text-primary)] mt-0.5"
+                    style={{ fontSize: "var(--type-card)" }}
+                  >
                     {workload.workloadName}
                   </div>
                 </div>
@@ -282,102 +197,112 @@ export default function LandingPage() {
                 </span>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                <div className="p-4 rounded-[16px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)]">
-                  <div className="text-xs text-[var(--text-secondary)]">
+              <div className="grid grid-cols-2 gap-6">
+                <div>
+                  <div className="text-sm text-[var(--text-secondary)]">
                     Cheapest Monthly
                   </div>
-                  <div className="text-2xl font-medium tabular-nums text-[var(--text-primary)] mt-1">
+                  <div
+                    className="font-medium tabular-nums text-[var(--text-primary)] mt-1 leading-tight"
+                    style={{ fontSize: "var(--type-balance)" }}
+                  >
                     ₹
-                    {estimate.costComparison.cheapestMonthlyInr.toLocaleString(
-                      "en-IN",
-                    )}
+                    <AnimatedMetric
+                      value={estimate.costComparison.cheapestMonthlyInr}
+                    />
                   </div>
                 </div>
-                <div className="p-4 rounded-[16px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)]">
-                  <div className="text-xs text-[var(--text-secondary)]">
+                <div className="pl-6 border-l border-[var(--border-hairline)]">
+                  <div className="text-sm text-[var(--text-secondary)]">
                     Elastic Savings
                   </div>
-                  <div className="text-2xl font-medium tabular-nums text-[var(--text-primary)] mt-1">
+                  <div
+                    className="font-medium tabular-nums text-[var(--text-primary)] mt-1 leading-tight"
+                    style={{ fontSize: "var(--type-balance)" }}
+                  >
                     {sim.savingsPct}%
                   </div>
                 </div>
               </div>
 
-              <div className="space-y-2">
-                <div className="flex justify-between text-xs text-[var(--text-secondary)]">
+              <div className="space-y-2.5 pt-2 border-t border-[var(--border-hairline)]">
+                <div className="flex justify-between text-sm text-[var(--text-secondary)]">
                   <span>Demand · 24 hours</span>
                   <span className="tabular-nums text-[var(--text-primary)]">
-                    Peak {sim.peakTrafficRps} req/s
+                    Peak <AnimatedMetric value={sim.peakTrafficRps} /> req/s
                   </span>
                 </div>
-                <div className="flex items-end h-20 gap-1">
+                <div className="flex items-end h-24 gap-1">
                   {sim.hourly.map((h) => (
                     <div
                       key={h.hour}
-                      className="flex-1 rounded-t-sm bg-[var(--text-primary)]"
+                      className="flex-1 rounded-t-sm bg-[var(--text-primary)] bar-grow transition-[height,opacity] duration-300"
                       title={h.hourLabel + " · " + h.trafficRps + " req/s"}
                       style={{
+                        animationDelay: `${h.hour * 16}ms`,
                         height:
                           Math.max(
-                            3,
-                            (100 * h.trafficRps) /
-                              Math.max(1, sim.peakTrafficRps),
+                            4,
+                            (100 * h.trafficRps) / Math.max(1, sim.peakTrafficRps),
                           ) + "%",
-                        opacity: h.slaBreach ? 1 : 0.42,
+                        opacity: h.slaBreach ? 1 : 0.48,
                       }}
                     />
                   ))}
                 </div>
-                <Link className="text-xs underline" href="/simulator">
-                  {sim.slaBreachHours24h} breach hours · Test pre-scaling ↗
+                <Link
+                  className="inline-flex items-center gap-1 text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)] underline underline-offset-4"
+                  href="/simulator"
+                >
+                  {sim.slaBreachHours24h} breach hours · Test pre-scaling
+                  <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
               </div>
-            </div>
+            </LiquidGlassCard>
           </div>
         </section>
 
-        {/* Features Grid */}
-        <section id="features" className="py-16">
-          <div className="text-center max-w-2xl mx-auto mb-10">
+        {/* Capabilities Index (Editorial 2-column layout without icon-tile stacks) */}
+        <RevealSection id="features" className="py-16 border-t border-[var(--border-hairline)]">
+          <div className="max-w-2xl mb-10">
             <h2
-              className="font-medium text-[var(--text-primary)] tracking-[-0.025em]"
+              className="font-medium text-[var(--text-primary)] tracking-[-0.025em] leading-[1.18]"
               style={{ fontSize: "var(--type-page)" }}
             >
-              Built on Transparent Cloud Economics
+              Built on transparent cloud economics
             </h2>
-            <p className="mt-2 text-sm text-[var(--text-secondary)]">
-              Every calculation runs against the central ABES configuration with
-              zero hidden markups or fabricated AI estimates.
+            <p className="mt-3 text-base text-[var(--text-secondary)] leading-[1.6] text-pretty">
+              Every recommendation and monthly figure is calculated from the
+              central rate card with explicit assumptions.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 stagger-grid">
-            {FEATURES.map((f) => {
-              const Icon = f.icon;
-              return (
-                <Link
-                  key={f.title}
-                  href={f.href}
-                  className="glass-card glass-card--interactive block"
-                >
-                  <div className="w-10 h-10 rounded-[12px] border border-[var(--border-glass)] bg-[var(--bg-subtle)] flex items-center justify-center text-[var(--text-primary)]">
-                    <Icon className="w-4 h-4" strokeWidth={1.85} />
-                  </div>
-                  <h3 className="mt-4 text-base font-medium text-[var(--text-primary)]">
-                    {f.title}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12">
+            {CAPABILITIES.map((item) => (
+              <Link
+                key={item.title}
+                href={item.href}
+                className="group py-6 border-t border-[var(--border-hairline)] flex flex-col justify-between gap-2 transition-colors"
+              >
+                <div className="flex items-center justify-between gap-4">
+                  <h3
+                    className="font-medium text-[var(--text-primary)] group-hover:underline underline-offset-4"
+                    style={{ fontSize: "var(--type-card)" }}
+                  >
+                    {item.title}
                   </h3>
-                  <p className="mt-2 text-xs text-[var(--text-secondary)] leading-relaxed">
-                    {f.desc}
-                  </p>
-                </Link>
-              );
-            })}
+                  <ArrowRight className="w-4 h-4 text-[var(--text-muted)] group-hover:text-[var(--text-primary)] group-hover:translate-x-0.5 transition-all shrink-0" />
+                </div>
+                <p className="text-sm text-[var(--text-secondary)] leading-[1.55] max-w-[58ch]">
+                  {item.desc}
+                </p>
+              </Link>
+            ))}
           </div>
-        </section>
+        </RevealSection>
 
         {/* Interactive Showcase */}
-        <section id="showcase" className="py-16">
+        <RevealSection id="showcase" className="py-16">
           <div
             ref={showcaseRef}
             onMouseMove={handleShowcaseMove}
@@ -385,68 +310,58 @@ export default function LandingPage() {
             className="glass-card glass-card--panel transition-transform duration-200"
           >
             <div className="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-[var(--border-hairline)]">
-              <div className="flex items-center gap-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-[var(--text-muted)]" />
-                <span className="w-2.5 h-2.5 rounded-full bg-[var(--text-secondary)]" />
-                <span className="w-2.5 h-2.5 rounded-full bg-[var(--text-primary)]" />
+              <div className="text-sm font-medium text-[var(--text-secondary)]">
+                Calculation Engine Scope
               </div>
 
-              <div className="glass-tabs" role="tablist">
-                <button
-                  type="button"
-                  onClick={() => setShowcaseTab("overview")}
-                  className={`glass-tab ${showcaseTab === "overview" ? "active" : ""}`}
-                >
-                  Overview
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setShowcaseTab("costs")}
-                  className={`glass-tab ${showcaseTab === "costs" ? "active" : ""}`}
-                >
-                  Cost Engine
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setShowcaseTab("elastic")}
-                  className={`glass-tab ${showcaseTab === "elastic" ? "active" : ""}`}
-                >
-                  Elasticity
-                </button>
-              </div>
+              <LiquidGlassTabs
+                tabs={SHOWCASE_TABS}
+                value={showcaseTab}
+                onChange={setShowcaseTab}
+                ariaLabel="Showcase views"
+              />
 
               <Link
                 href="/dashboard"
                 className="glass-btn glass-btn--primary glass-btn--sm"
               >
-                Open Live App
+                Open Dashboard
               </Link>
             </div>
 
-            <div className="pt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="pt-6 grid grid-cols-1 md:grid-cols-3 gap-6">
               {showcaseTab === "overview" && (
                 <>
-                  <div className="p-4 rounded-[16px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)]">
-                    <div className="text-xs text-[var(--text-secondary)]">
+                  <div>
+                    <div className="text-sm text-[var(--text-secondary)]">
                       Service Model
                     </div>
-                    <div className="text-xl font-medium text-[var(--text-primary)] mt-1">
+                    <div
+                      className="font-medium text-[var(--text-primary)] mt-1"
+                      style={{ fontSize: "var(--type-card)" }}
+                    >
                       IaaS • PaaS • SaaS
                     </div>
                   </div>
-                  <div className="p-4 rounded-[16px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)]">
-                    <div className="text-xs text-[var(--text-secondary)]">
+                  <div className="md:pl-6 md:border-l border-[var(--border-hairline)]">
+                    <div className="text-sm text-[var(--text-secondary)]">
                       Deployment Model
                     </div>
-                    <div className="text-xl font-medium text-[var(--text-primary)] mt-1">
+                    <div
+                      className="font-medium text-[var(--text-primary)] mt-1"
+                      style={{ fontSize: "var(--type-card)" }}
+                    >
                       Public / Private / Hybrid / Community
                     </div>
                   </div>
-                  <div className="p-4 rounded-[16px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)]">
-                    <div className="text-xs text-[var(--text-secondary)]">
+                  <div className="md:pl-6 md:border-l border-[var(--border-hairline)]">
+                    <div className="text-sm text-[var(--text-secondary)]">
                       Persistence
                     </div>
-                    <div className="text-xl font-medium text-[var(--text-primary)] mt-1">
+                    <div
+                      className="font-medium text-[var(--text-primary)] mt-1"
+                      style={{ fontSize: "var(--type-card)" }}
+                    >
                       Supabase PostgreSQL
                     </div>
                   </div>
@@ -454,27 +369,36 @@ export default function LandingPage() {
               )}
               {showcaseTab === "costs" && (
                 <>
-                  <div className="p-4 rounded-[16px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)]">
-                    <div className="text-xs text-[var(--text-secondary)]">
+                  <div>
+                    <div className="text-sm text-[var(--text-secondary)]">
                       IaaS Small / Med / Large
                     </div>
-                    <div className="text-xl font-medium tabular-nums text-[var(--text-primary)] mt-1">
+                    <div
+                      className="font-medium tabular-nums text-[var(--text-primary)] mt-1"
+                      style={{ fontSize: "var(--type-card)" }}
+                    >
                       ₹4 / ₹8 / ₹16 hr
                     </div>
                   </div>
-                  <div className="p-4 rounded-[16px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)]">
-                    <div className="text-xs text-[var(--text-secondary)]">
+                  <div className="md:pl-6 md:border-l border-[var(--border-hairline)]">
+                    <div className="text-sm text-[var(--text-secondary)]">
                       Reserved Discount
                     </div>
-                    <div className="text-xl font-medium tabular-nums text-[var(--text-primary)] mt-1">
+                    <div
+                      className="font-medium tabular-nums text-[var(--text-primary)] mt-1"
+                      style={{ fontSize: "var(--type-card)" }}
+                    >
                       40% Off All VMs
                     </div>
                   </div>
-                  <div className="p-4 rounded-[16px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)]">
-                    <div className="text-xs text-[var(--text-secondary)]">
+                  <div className="md:pl-6 md:border-l border-[var(--border-hairline)]">
+                    <div className="text-sm text-[var(--text-secondary)]">
                       On-Premise Server
                     </div>
-                    <div className="text-xl font-medium tabular-nums text-[var(--text-primary)] mt-1">
+                    <div
+                      className="font-medium tabular-nums text-[var(--text-primary)] mt-1"
+                      style={{ fontSize: "var(--type-card)" }}
+                    >
                       ₹2,40,000 / 36 mo
                     </div>
                   </div>
@@ -482,27 +406,36 @@ export default function LandingPage() {
               )}
               {showcaseTab === "elastic" && (
                 <>
-                  <div className="p-4 rounded-[16px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)]">
-                    <div className="text-xs text-[var(--text-secondary)]">
-                      PaaS Effective Cap.
+                  <div>
+                    <div className="text-sm text-[var(--text-secondary)]">
+                      PaaS Effective Capacity
                     </div>
-                    <div className="text-xl font-medium tabular-nums text-[var(--text-primary)] mt-1">
+                    <div
+                      className="font-medium tabular-nums text-[var(--text-primary)] mt-1"
+                      style={{ fontSize: "var(--type-card)" }}
+                    >
                       105 req/s @ 70%
                     </div>
                   </div>
-                  <div className="p-4 rounded-[16px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)]">
-                    <div className="text-xs text-[var(--text-secondary)]">
-                      Demand · 24 hours
+                  <div className="md:pl-6 md:border-l border-[var(--border-hairline)]">
+                    <div className="text-sm text-[var(--text-secondary)]">
+                      Scale-Up Delay
                     </div>
-                    <div className="text-xl font-medium tabular-nums text-[var(--text-primary)] mt-1">
-                      1 Hour Provisioning
+                    <div
+                      className="font-medium tabular-nums text-[var(--text-primary)] mt-1"
+                      style={{ fontSize: "var(--type-card)" }}
+                    >
+                      1 Hour (+1 instance/hr)
                     </div>
                   </div>
-                  <div className="p-4 rounded-[16px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)]">
-                    <div className="text-xs text-[var(--text-secondary)]">
+                  <div className="md:pl-6 md:border-l border-[var(--border-hairline)]">
+                    <div className="text-sm text-[var(--text-secondary)]">
                       SLA Tracking
                     </div>
-                    <div className="text-xl font-medium tabular-nums text-[var(--text-primary)] mt-1">
+                    <div
+                      className="font-medium tabular-nums text-[var(--text-primary)] mt-1"
+                      style={{ fontSize: "var(--type-card)" }}
+                    >
                       Breach Hours &amp; Waste %
                     </div>
                   </div>
@@ -510,55 +443,109 @@ export default function LandingPage() {
               )}
             </div>
           </div>
-        </section>
+        </RevealSection>
 
-        {/* How It Works */}
-        <section id="how-it-works" className="py-16">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+        {/* Infrastructure Artwork & 3-Step Workflow */}
+        <RevealSection id="how-it-works" className="py-16 space-y-12 border-t border-[var(--border-hairline)]">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+            <div className="lg:col-span-6 space-y-4">
+              <h2
+                className="font-medium text-[var(--text-primary)] tracking-[-0.025em] leading-[1.18]"
+                style={{ fontSize: "var(--type-page)" }}
+              >
+                Model capacity, cost, and scale-up lag before deploying
+              </h2>
+              <p className="text-base text-[var(--text-secondary)] leading-[1.6] max-w-[54ch] text-pretty">
+                CloudWise simulates the ABES rate card across IaaS, PaaS, SaaS,
+                and On-Premise hardware without provisioning live cloud resources.
+              </p>
+              <div className="pt-2 flex flex-wrap gap-3">
+                <Link
+                  href="/workload"
+                  className="glass-btn glass-btn--primary glass-btn--sm"
+                >
+                  Configure Workload
+                </Link>
+                <Link href="/how-we-decide" className="glass-btn glass-btn--sm">
+                  View Rulebook
+                </Link>
+              </div>
+            </div>
+            <div
+              className="lg:col-span-6"
+              onPointerMove={handleArtworkMove}
+              onPointerLeave={handleArtworkLeave}
+            >
+              <div className="overflow-hidden rounded-[20px] border border-[var(--border-glass)] bg-[var(--surface-input)]">
+                <div
+                  ref={artworkRef}
+                  className="transition-transform duration-200 will-change-transform"
+                >
+                  <Image
+                    src="/images/cloudwise-hero.webp"
+                    alt="Silver server modules framed by glass."
+                    width={1536}
+                    height={1024}
+                    loading="eager"
+                    className="w-full h-auto object-cover"
+                    sizes="(max-width: 1024px) 100vw, 45vw"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 pt-4 border-t border-[var(--border-hairline)]">
             {[
               {
                 step: "01",
                 title: "Configure Workload",
-                desc: "Choose an ABES template or enter 24 hourly request rates, users, storage, egress, and OS/campus constraints.",
+                desc: "Choose a workload template or edit all 24 hourly request rates, storage, egress, and residency rules.",
               },
               {
                 step: "02",
                 title: "Compare & Simulate",
-                desc: "Inspect deterministic service/deployment recommendations, 5-way monthly costs, and 1-hour-delayed elasticity.",
+                desc: "Inspect service and deployment recommendations, 5-way monthly costs, and 1-hour-delayed elasticity.",
               },
               {
                 step: "03",
-                title: "Persist & Share",
-                desc: "Save scenarios to Supabase PostgreSQL, share via /scenario/[id], compare side-by-side, and export PDF reports.",
+                title: "Save & Share",
+                desc: "Store scenarios in Supabase PostgreSQL, compare any two side by side, and export PDF reports.",
               },
             ].map((item) => (
-              <div key={item.step} className="glass-card">
-                <span className="mono-badge tabular-nums">{item.step}</span>
-                <h3 className="mt-4 text-base font-medium text-[var(--text-primary)]">
+              <div key={item.step} className="space-y-2">
+                <div className="text-sm font-medium tabular-nums text-[var(--text-muted)]">
+                  {item.step}
+                </div>
+                <h3
+                  className="font-medium text-[var(--text-primary)]"
+                  style={{ fontSize: "var(--type-card)" }}
+                >
                   {item.title}
                 </h3>
-                <p className="mt-2 text-xs text-[var(--text-secondary)] leading-relaxed">
+                <p className="text-sm text-[var(--text-secondary)] leading-[1.55]">
                   {item.desc}
                 </p>
               </div>
             ))}
           </div>
-        </section>
+        </RevealSection>
 
         {/* Final CTA */}
-        <section className="py-12">
-          <div className="glass-card glass-card--panel text-center py-12 px-6">
-            <h2
-              className="font-medium text-[var(--text-primary)] tracking-[-0.025em]"
-              style={{ fontSize: "var(--type-page)" }}
-            >
-              Ready to Size Your Cloud Architecture?
-            </h2>
-            <p className="mt-2 text-sm text-[var(--text-secondary)] max-w-lg mx-auto">
-              100% stateless simulation on Vercel Hobby &amp; Supabase Free.
-              Zero real cloud provisioning.
-            </p>
-            <div className="mt-6 flex justify-center gap-3">
+        <RevealSection className="py-12">
+          <div className="border-t border-[var(--border-hairline)] pt-12 flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div>
+              <h2
+                className="font-medium text-[var(--text-primary)] tracking-[-0.025em]"
+                style={{ fontSize: "var(--type-page)" }}
+              >
+                Ready to size your cloud architecture?
+              </h2>
+              <p className="mt-2 text-base text-[var(--text-secondary)] max-w-[54ch] text-pretty">
+                All calculations run statelessly on simulated ABES Cloud rates.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-3 shrink-0">
               <Link
                 href="/workload"
                 className="glass-btn glass-btn--primary glass-btn--lg"
@@ -567,33 +554,10 @@ export default function LandingPage() {
               </Link>
             </div>
           </div>
-        </section>
-
-        {/* Footer */}
-        <footer className="py-8 border-t border-[var(--border-hairline)] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[var(--text-muted)]">
-          <div className="flex items-center gap-2">
-            <ShieldCheck className="w-4 h-4 text-[var(--text-secondary)]" />
-            <span>CloudWise • ABES Cloud Hackathon 2026 Problem 2</span>
-          </div>
-          <div className="flex items-center gap-5">
-            <Link
-              href="/how-we-decide"
-              className="hover:text-[var(--text-primary)]"
-            >
-              How We Decide
-            </Link>
-            <Link
-              href="/scenarios"
-              className="hover:text-[var(--text-primary)]"
-            >
-              Saved Scenarios
-            </Link>
-            <Link href="/api-docs" className="hover:text-[var(--text-primary)]">
-              REST API
-            </Link>
-          </div>
-        </footer>
+        </RevealSection>
       </main>
+
+      <SiteFooter />
     </div>
   );
 }

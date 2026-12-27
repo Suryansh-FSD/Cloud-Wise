@@ -53,3 +53,30 @@
 - `npm test`: **Passed** (`25/25` tests)
 - `npm run build`: **Passed** (19 routes)
 - `npm run test:e2e`: **Passed** (`5/5` specs; zero horizontal overflow across `1440×900`, `900×1024`, `390×844`, and `320×700`)
+
+
+## Website Redesign Addendum (`CLOUDWISE_FRONTEND_BRIEF.md`)
+
+- **Shell & Navigation:** Replaced the persistent sidebar and mobile bottom navigation with `SiteHeader.tsx` (dropdown menus, `aria-current="page"`, theme toggle, `lg:!hidden` mobile disclosure drawer) and `SiteFooter.tsx` inside `AppShell.tsx`.
+- **Landing Page (`/`):** Rebuilt `src/app/page.tsx` with an editorial split hero featuring `public/images/cloudwise-hero.webp` (`1536×1024`, `next/image` `priority`), live `useWorkload()` interactive preview tabs, 4-step capability sequence, 3-step workflow, and transparent simulation assumptions.
+- **Impeccable & Accessibility Fixes:**
+  - Removed hero eyebrow and section kicker labels (`impeccable detect /`: `0 anti-patterns found`).
+  - Raised hourly traffic input labels on `/workload` from `10px` to `12px` (`text-xs`).
+  - Constrained dashboard text containers (`max-w-[68ch]`).
+  - Verified desktop (`1440×900`), tablet (`900×1024`), mobile (`390×844`), and narrow mobile (`320×700`) with zero horizontal overflow in both dark (`#101112`) and light (`#f7f7f6`) themes.
+- **Lighthouse Scores (Production Build on Localhost):**
+  - `/`: Performance `71`, Accessibility `100`, Best Practices `100`, SEO `100`
+  - `/dashboard`: Performance `59`, Accessibility `100`, Best Practices `100`, SEO `100`
+  - `/workload`: Performance `76`, Accessibility `100`, Best Practices `100`, SEO `100`
+
+
+## Phase H.1 — Animated Liquid Glass & Performance Optimization
+
+- **Liquid Glass System (`src/components/ui/LiquidGlass.tsx`, `src/styles/glass-components.css`):** Specular top-edge highlights, pointer-responsive `--mx`/`--my` glass sheen, `@supports not (backdrop-filter: blur(1px))` opaque fallback, mobile blur simplification (`<= 680px`), and reusable `LiquidGlassCard`, `LiquidGlassButton`, `LiquidGlassInput`, `LiquidGlassDropdown`, `LiquidGlassModal`, `LiquidGlassTooltip`, `LiquidGlassTabs`, `LiquidGlassSkeleton`, `AnimatedNavigationIndicator`, `AnimatedMetric`.
+- **Contrast & Accessibility:** Raised dark-mode `--text-muted` from `#71717a` to `#91919c` for WCAG AA >= 4.5:1 contrast across glass surfaces and constrained `/assistant` disclosure measure (`max-w-[68ch]`).
+- **Performance Engineering:** Replaced continuous large `blur(110px/120px)` animated orbs with static `--bg-wallpaper` radial gradients, added `content-visibility: auto` on below-the-fold landing sections, and disabled Recharts initial mount animations (`isAnimationActive={false}`) on `/cost-comparison`.
+- **Lighthouse Scores (Production Build on Localhost):**
+  - `/`: Performance **99**, Accessibility **100**, Best Practices **100**, SEO **100**
+  - `/workload`: Performance **99**, Accessibility **100**, Best Practices **100**, SEO **100**
+  - `/dashboard`: Performance **81**, Accessibility **100**, Best Practices **100**, SEO **100**
+  - `/assistant`: Performance **64** (auth session check on mount), Accessibility **100**, Best Practices **100**, SEO **100**
