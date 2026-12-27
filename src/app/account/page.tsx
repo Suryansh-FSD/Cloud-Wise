@@ -17,12 +17,49 @@ export default function Account() {
   const [busy, setBusy] = useState(false);
   const [signup, setSignup] = useState(false);
   useEffect(() => {
-    if (!client) return;
+    let active = true;
+    if (typeof window !== "undefined") {
+      const err = new URLSearchParams(window.location.search).get("error");
+      if (err) {
+        Promise.resolve().then(() => {
+          if (active) {
+            setMessage(
+              "Google sign-in could not be completed. Please try again.",
+            );
+          }
+        });
+      }
+    }
+    if (!client) return () => { active = false; };
     const { data } = client.auth.onAuthStateChange((_, session) =>
       setUser(session?.user.email),
     );
-    return () => data.subscription.unsubscribe();
+    return () => {
+      active = false;
+      data.subscription.unsubscribe();
+    };
   }, []);
+
+  async function signInWithGoogle() {
+    if (!client) return;
+    setMessage("");
+    setBusy(true);
+    try {
+      const { error } = await client.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo: `${location.origin}/auth/callback?next=/account`,
+        },
+      });
+      if (error) {
+        setMessage(error.message);
+        setBusy(false);
+      }
+    } catch {
+      setMessage("Could not start Google sign-in. Please retry.");
+      setBusy(false);
+    }
+  }
   async function submit(
     mode: "login" | "signup" | "recover" | "update" | "logout",
   ) {
@@ -119,13 +156,31 @@ export default function Account() {
                   onChange={(e) => setPassword(e.target.value)}
                 />
               </label>
-              <GlassButton disabled={busy} variant="primary" type="submit">
-                {user
-                  ? "Update password"
-                  : signup
-                    ? "Create account"
-                    : "Sign in"}
-              </GlassButton>
+              <div className="flex flex-col gap-3">
+                <GlassButton disabled={busy} variant="primary" type="submit">
+                  {user
+                    ? "Update password"
+                    : signup
+                      ? "Create account"
+                      : "Sign in"}
+                </GlassButton>
+                {!user && (
+                  <>
+                    <div className="flex items-center gap-3 text-[11px] uppercase tracking-[0.08em] text-[var(--text-muted)]">
+                      <span className="h-px flex-1 bg-[var(--border-hairline)]" />
+                      <span>OR</span>
+                      <span className="h-px flex-1 bg-[var(--border-hairline)]" />
+                    </div>
+                    <GlassButton
+                      type="button"
+                      disabled={busy}
+                      onClick={signInWithGoogle}
+                    >
+                      Continue with Google
+                    </GlassButton>
+                  </>
+                )}
+              </div>
               <div className="flex gap-4 flex-wrap text-sm">
                 {user ? (
                   <>
