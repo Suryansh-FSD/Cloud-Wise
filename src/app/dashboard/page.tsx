@@ -93,9 +93,9 @@ export default function DashboardPage() {
         </>
       }
     >
-      <div className="space-y-6">
+      <div className="space-y-8">
       {/* KPI Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 stagger-grid">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 stagger-grid">
         <GlassCard interactive className="flex flex-col justify-between gap-3">
           <div>
             <div className="flex items-center justify-between type-kpi-label">
@@ -190,7 +190,7 @@ export default function DashboardPage() {
       </div>
 
       {/* Charts Row */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8">
         <GlassCard panel>
           <div className="flex items-start justify-between gap-3 mb-5">
             <div>
@@ -248,7 +248,7 @@ export default function DashboardPage() {
       </div>
 
       {/* Architectural Trade-offs & Next Actions */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8">
         <GlassCard className="space-y-3">
           <h2 className="type-card-title">
             Architectural Trade-Offs

@@ -150,7 +150,7 @@ export default function ScenarioDetailPage({
         </>
       }
     >
-      <div className="space-y-6">
+      <div className="space-y-8">
       {scenario.editable ? (
         <GlassCard className="flex flex-wrap items-center justify-between gap-3">
           <Sharing scenario={scenario} />{" "}

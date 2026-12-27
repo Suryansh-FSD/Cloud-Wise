@@ -205,8 +205,8 @@ export function WorkspaceSidebar() {
       <aside
         aria-label="Workspace navigation"
         data-collapsed={collapsed ? "true" : "false"}
-        className={`hidden md:flex shrink-0 flex-col sticky top-[96px] self-start max-h-[calc(100vh-116px)] overflow-y-auto rounded-[var(--radius-panel)] border border-[var(--border-sidebar)] bg-[var(--surface-sidebar)] backdrop-blur-[28px] shadow-[var(--shadow-md)] transition-[width] duration-200 ${
-          collapsed ? "w-[64px] p-2.5" : "w-[240px] p-3.5"
+        className={`hidden md:flex shrink-0 flex-col sticky top-[104px] self-start max-h-[calc(100vh-128px)] overflow-y-auto rounded-[var(--radius-panel)] border border-[var(--border-sidebar)] bg-[var(--surface-sidebar)] backdrop-blur-[28px] shadow-[var(--shadow-md)] transition-[width] duration-200 ${
+          collapsed ? "w-[68px] p-3" : "w-[244px] p-4"
         }`}
       >
         <div
@@ -234,15 +234,15 @@ export function WorkspaceSidebar() {
           </button>
         </div>
 
-        <nav className="space-y-4">
+        <nav className="space-y-5">
           {WORKSPACE_NAV_GROUPS.map((group) => (
             <div key={group.title}>
               {!collapsed && (
-                <div className="px-3 mb-1.5 type-eyebrow">
+                <div className="px-3 mb-2 type-eyebrow">
                   {group.title}
                 </div>
               )}
-              <div className="space-y-0.5">
+              <div className="space-y-1">
                 {group.items.map((item) => {
                   const Icon = item.icon;
                   const active = isActiveRoute(pathname, item.href);

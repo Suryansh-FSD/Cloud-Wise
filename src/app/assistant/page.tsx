@@ -165,9 +165,9 @@ export default function AssistantPage() {
         ) : undefined
       }
     >
-      <div className="space-y-6">
+      <div className="space-y-8">
       {/* Disclosure + Active Context */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8">
         <GlassCard panel className="lg:col-span-2 flex items-start gap-3.5">
           <ShieldCheck
             className="w-5 h-5 text-[var(--text-primary)] shrink-0 mt-0.5"

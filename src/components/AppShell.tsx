@@ -24,8 +24,8 @@ export function AppShell({
     <div className="min-h-screen flex flex-col relative overflow-x-clip">
       <SiteHeader />
 
-      <div className="relative z-10 flex-1 w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-        <div className="flex flex-col md:flex-row gap-6 lg:gap-8 items-start">
+      <div className="relative z-10 flex-1 w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-10 py-8 sm:py-10">
+        <div className="flex flex-col md:flex-row gap-8 lg:gap-10 items-start">
           <WorkspaceSidebar />
 
           <main
@@ -33,7 +33,7 @@ export function AppShell({
             className="flex-1 min-w-0 w-full page-enter"
           >
             {(title || subtitle || actions) && (
-              <div className="mb-6 pb-6 border-b border-[var(--border-hairline)] flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+              <div className="mb-8 pb-7 border-b border-[var(--border-hairline)] flex flex-col sm:flex-row sm:items-end sm:justify-between gap-5">
                 <div className="min-w-0">
                   {title && (
                     <h1

@@ -29,7 +29,7 @@ export function JourneyBar() {
         : null;
 
   return (
-    <div className="mt-8 pt-6 border-t border-[var(--border-hairline)] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+    <div className="mt-10 pt-8 border-t border-[var(--border-hairline)] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
       <nav aria-label="Guided workflow steps" className="flex flex-wrap items-center gap-1.5">
         {JOURNEY_STEPS.map((item, idx) => {
           const isCurrent = idx === currentIdx;

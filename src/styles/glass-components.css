@@ -159,7 +159,7 @@
   border: 1px solid var(--border-glass);
   background: var(--surface-card);
   box-shadow: var(--shadow-sm);
-  padding: 24px;
+  padding: 26px;
   transition: transform var(--transition-base), border-color var(--transition-base),
     box-shadow var(--transition-base), background var(--transition-base);
 }
@@ -171,12 +171,12 @@
   backdrop-filter: var(--blur-panel);
   -webkit-backdrop-filter: var(--blur-panel);
   box-shadow: var(--shadow-md);
-  padding: 24px;
+  padding: 28px;
 }
 
 @media (min-width: 640px) {
   .glass-card--panel {
-    padding: 28px;
+    padding: 32px;
   }
 }
 

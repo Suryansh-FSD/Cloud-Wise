@@ -44,7 +44,7 @@ export default function ApiDocsPage() {
       title="REST API Documentation"
       subtitle="Stateless JSON endpoints for workload estimation, scenario persistence, and health checks."
     >
-      <div className="space-y-6">
+      <div className="space-y-8">
         <GlassCard panel className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">

@@ -63,7 +63,7 @@ export function SiteHeader() {
   const isResourcesActive = RESOURCE_LINKS.some((l) => pathname === l.href);
 
   return (
-    <div className="sticky top-4 z-50 w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8">
+    <div className="sticky top-4 z-50 w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-10">
       <header
         ref={headerRef}
         className={`w-full rounded-full border backdrop-blur-2xl px-5 sm:px-6 h-14 flex items-center justify-between gap-4 transition-all duration-200 ${

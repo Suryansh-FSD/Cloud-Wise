@@ -43,7 +43,7 @@ export default function CostComparisonPage() {
         </GlassButton>
       }
     >
-      <div className="space-y-6">
+      <div className="space-y-8">
       {/* Cheapest Banner */}
       <GlassCard
         panel
@@ -145,7 +145,7 @@ export default function CostComparisonPage() {
       </GlassCard>
 
       {/* Charts */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8">
         <GlassCard panel>
           <h2 className="type-card-title mb-1">
             Cost Breakdown by Component
@@ -258,7 +258,7 @@ export default function CostComparisonPage() {
       </div>
 
       {/* Mixed Plan + Assumptions */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8">
         <GlassCard panel className="space-y-4">
           <div className="flex items-center gap-2 type-card-title">
             <Layers className="w-4 h-4 shrink-0" strokeWidth={1.85} />

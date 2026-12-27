@@ -52,7 +52,7 @@ export default function RecommendationPage() {
         </>
       }
     >
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 stagger-grid">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 stagger-grid">
         {cards.map((card) => {
           const Icon = card.icon;
           const d = card.detail;

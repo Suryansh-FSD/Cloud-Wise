@@ -149,7 +149,7 @@ export default function WorkloadConfiguratorPage() {
         </GlassButton>
       }
     >
-      <div className="space-y-6">
+      <div className="space-y-8">
         {/* Plain English Parser */}
         <GlassCard>
           <div className="flex items-center gap-2 type-eyebrow text-[var(--text-secondary)] mb-3">
@@ -309,14 +309,14 @@ export default function WorkloadConfiguratorPage() {
         </div>
       </div>
 
-      <form onSubmit={handleApply} className="space-y-6">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <GlassCard panel className="lg:col-span-2 space-y-5">
+      <form onSubmit={handleApply} className="space-y-8">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8">
+          <GlassCard panel className="lg:col-span-2 space-y-6">
             <h2 className="type-card-title">
               Workload Parameters
             </h2>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
               <div>
                 <label
                   htmlFor="wl-name"

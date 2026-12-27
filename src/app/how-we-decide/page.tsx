@@ -8,7 +8,7 @@ export default function HowWeDecidePage() {
       title="How We Decide"
       subtitle="Transparent, deterministic ABES Cloud Hackathon 2026 rules and official rate card."
     >
-      <div className="space-y-6">
+      <div className="space-y-8">
         <GlassCard panel className="space-y-4">
           <h2 className="type-card-title">
             1. Service Model Decision Rules (IaaS vs PaaS vs SaaS)

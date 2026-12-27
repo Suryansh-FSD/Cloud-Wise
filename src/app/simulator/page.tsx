@@ -71,7 +71,7 @@ export default function ElasticitySimulatorPage() {
         </GlassButton>
       }
     >
-      <div className="space-y-6">
+      <div className="space-y-8">
       {/* Traffic Multiplier */}
       <GlassCard panel>
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
@@ -142,7 +142,7 @@ export default function ElasticitySimulatorPage() {
         </p>
       </GlassCard>
       {/* KPI Strip */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 stagger-grid">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 stagger-grid">
         <GlassCard interactive className="flex flex-col justify-between gap-3">
           <div>
             <div className="flex items-center justify-between type-kpi-label">
