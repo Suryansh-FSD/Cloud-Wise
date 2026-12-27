@@ -21,5 +21,6 @@
 - Move the interactive traffic surge slider to 1.5×.
 - Point out how the **1-hour scale-up delay** causes **SLA breach hours** on sudden spikes, while dynamic scaling saves money and reduces over-provisioning waste.
 
-## 2:35 – 3:00 | Supabase Persistence, Sharing, PDF & Health (`/scenarios`, `/compare`, `/api-docs`)
-- Sign in, save the scenario to Supabase PostgreSQL, enable a read-only link, open `/scenario/[id]`, download the **PDF Report** (Bonus C), compare two scenarios on `/compare`, and run `GET /health` on `/api-docs`.
+## 2:35 – 3:00 | CloudWise AI, Supabase Persistence, Sharing, PDF & Health (`/assistant`, `/scenarios`, `/compare`, `/api-docs`)
+- Open **CloudWise AI** (`/assistant`), show the external Groq AI disclosure & grounded active metrics, and ask a question about SLA breaches or cost trade-offs.
+- Sign in with Google OAuth on `/account`, save the scenario to Supabase PostgreSQL, enable a read-only share link, open `/scenario/[id]`, download the **PDF Report** (Bonus C), compare two scenarios on `/compare`, and run `GET /health` on `/api-docs`.

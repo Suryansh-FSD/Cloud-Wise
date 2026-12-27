@@ -17,3 +17,10 @@
 
 6. **Why can a cheaper plan be misleading?**
    If a 300 req/s spike reaches one 150 req/s instance, 150 req/s go unserved. Pre-scheduling two more instances for that hour adds INR 360 per month over 30 repeated days. Compare both service and spend.
+
+
+7. **How does CloudWise AI avoid hallucinating prices or leaking user data?**
+   `POST /api/ai/assistant` computes all costs, instance counts, and SLA breaches on the server via `evaluateWorkload()`, then sends only that sanitized workload summary (never user emails, IDs, or secrets) to Groq (`openai/gpt-oss-20b`) with strict JSON Schema output and Zod validation. If `GROQ_API_KEY` is missing or rate-limited, it falls back to a clearly labeled rule-based summary.
+
+8. **How did you make CloudWise AI safe on Vercel Hobby serverless functions?**
+   Every AI request requires an authenticated Supabase session, same-origin `POST` check, payload size caps (`8 KB` / `16 KB`), prompt-injection filtering, `15s` timeout/abort handling, and durable per-user rate limiting backed by PostgreSQL (`cloudwise.ai_rate_limits`).

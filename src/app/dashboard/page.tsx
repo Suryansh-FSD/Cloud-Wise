@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import {
   Activity,
@@ -12,25 +13,40 @@ import {
   Save,
   Sliders,
 } from "lucide-react";
-import {
-  Area,
-  AreaChart,
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Cell,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
 import { AppShell } from "@/components/AppShell";
 import { SaveScenarioModal } from "@/components/SaveScenarioModal";
-import { AnimatedMetric, GlassButton, GlassCard } from "@/components/ui/Glass";
+import {
+  AnimatedMetric,
+  GlassButton,
+  GlassCard,
+  LiquidGlassSkeleton,
+} from "@/components/ui/Glass";
 import { InfoTooltip } from "@/components/ui/InfoTooltip";
 import { useTheme } from "@/context/ThemeContext";
 import { useWorkload } from "@/context/WorkloadContext";
 import { downloadScenarioPdf } from "@/lib/pdf-report";
+
+const DashboardCostBarChart = dynamic(
+  () =>
+    import("@/components/charts/DashboardCharts").then(
+      (m) => m.DashboardCostBarChart,
+    ),
+  {
+    ssr: false,
+    loading: () => <LiquidGlassSkeleton className="h-full w-full" />,
+  },
+);
+
+const DashboardElasticAreaChart = dynamic(
+  () =>
+    import("@/components/charts/DashboardCharts").then(
+      (m) => m.DashboardElasticAreaChart,
+    ),
+  {
+    ssr: false,
+    loading: () => <LiquidGlassSkeleton className="h-full w-full" />,
+  },
+);
 
 export default function DashboardPage() {
   const { workload, estimate } = useWorkload();
@@ -77,11 +93,12 @@ export default function DashboardPage() {
         </>
       }
     >
+      <div className="space-y-6">
       {/* KPI Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6 stagger-grid">
-        <GlassCard interactive className="flex flex-col justify-between">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 stagger-grid">
+        <GlassCard interactive className="flex flex-col justify-between gap-3">
           <div>
-            <div className="flex items-center justify-between text-xs text-[var(--text-secondary)]">
+            <div className="flex items-center justify-between type-kpi-label">
               <span className="inline-flex items-center">
                 Recommended Stack
                 <InfoTooltip
@@ -92,7 +109,7 @@ export default function DashboardPage() {
               <Compass className="w-4 h-4 text-[var(--text-primary)]" strokeWidth={1.85} />
             </div>
             <div
-              className="mt-2 font-medium text-[var(--text-primary)] tracking-[-0.02em]"
+              className="mt-2 font-medium text-[var(--text-primary)] tracking-[-0.02em] leading-[1.2]"
               style={{ fontSize: "var(--type-section)" }}
             >
               {recommendation.serviceModel.recommendedModel} •{" "}
@@ -101,34 +118,31 @@ export default function DashboardPage() {
           </div>
           <Link
             href="/recommendation"
-            className="mt-2 inline-flex items-center gap-1 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+            className="inline-flex items-center gap-1 type-kpi-meta hover:text-[var(--text-primary)]"
           >
             View reasoning <ArrowUpRight className="w-3.5 h-3.5" />
           </Link>
         </GlassCard>
 
-        <GlassCard interactive className="flex flex-col justify-between">
+        <GlassCard interactive className="flex flex-col justify-between gap-3">
           <div>
-            <div className="flex items-center justify-between text-xs text-[var(--text-secondary)]">
+            <div className="flex items-center justify-between type-kpi-label">
               <span>Cheapest Monthly Option</span>
               <IndianRupee className="w-4 h-4 text-[var(--text-primary)]" strokeWidth={1.85} />
             </div>
-            <div
-              className="mt-2 font-medium tabular-nums text-[var(--text-primary)] tracking-[-0.03em]"
-              style={{ fontSize: "var(--type-balance)" }}
-            >
+            <div className="mt-2 type-kpi-value">
               ₹<AnimatedMetric value={costComparison.cheapestMonthlyInr} />
             </div>
           </div>
-          <div className="mt-2 text-sm text-[var(--text-secondary)] truncate" title={`${costComparison.cheapestOptionLabel} (saves ${costComparison.maxSavingsPct}%)`}>
+          <div className="type-kpi-meta truncate" title={`${costComparison.cheapestOptionLabel} (saves ${costComparison.maxSavingsPct}%)`}>
             {costComparison.cheapestOptionLabel} (saves{" "}
             {costComparison.maxSavingsPct}%)
           </div>
         </GlassCard>
 
-        <GlassCard interactive className="flex flex-col justify-between">
+        <GlassCard interactive className="flex flex-col justify-between gap-3">
           <div>
-            <div className="flex items-center justify-between text-xs text-[var(--text-secondary)]">
+            <div className="flex items-center justify-between type-kpi-label">
               <span className="inline-flex items-center">
                 Elastic Scaling Savings
                 <InfoTooltip
@@ -138,25 +152,22 @@ export default function DashboardPage() {
               </span>
               <Activity className="w-4 h-4 text-[var(--text-primary)]" strokeWidth={1.85} />
             </div>
-            <div
-              className="mt-2 font-medium tabular-nums text-[var(--text-primary)] tracking-[-0.03em]"
-              style={{ fontSize: "var(--type-balance)" }}
-            >
+            <div className="mt-2 type-kpi-value">
               ₹<AnimatedMetric value={elasticity.monthlySavingsInr} />
               <span className="text-sm font-normal text-[var(--text-muted)]">
                 /mo
               </span>
             </div>
           </div>
-          <div className="mt-2 text-sm text-[var(--text-secondary)]">
+          <div className="type-kpi-meta">
             {elasticity.savingsPct}% saved vs {elasticity.fixedPeakInstances}{" "}
             fixed peak
           </div>
         </GlassCard>
 
-        <GlassCard interactive className="flex flex-col justify-between">
+        <GlassCard interactive className="flex flex-col justify-between gap-3">
           <div>
-            <div className="flex items-center justify-between text-xs text-[var(--text-secondary)]">
+            <div className="flex items-center justify-between type-kpi-label">
               <span className="inline-flex items-center">
                 SLA Breach Hours (24h)
                 <InfoTooltip
@@ -166,14 +177,11 @@ export default function DashboardPage() {
               </span>
               <AlertTriangle className="w-4 h-4 text-[var(--text-primary)]" strokeWidth={1.85} />
             </div>
-            <div
-              className="mt-2 font-medium tabular-nums text-[var(--text-primary)] tracking-[-0.03em]"
-              style={{ fontSize: "var(--type-balance)" }}
-            >
+            <div className="mt-2 type-kpi-value">
               {elasticity.slaBreachHours24h} hrs
             </div>
           </div>
-          <div className="mt-2 text-xs text-[var(--text-secondary)]">
+          <div className="type-kpi-meta">
             {breakEven.breakEvenMonth
               ? `On-prem break-even: Month ${breakEven.breakEvenMonth}`
               : "On-prem: >48 months break-even"}
@@ -182,141 +190,74 @@ export default function DashboardPage() {
       </div>
 
       {/* Charts Row */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <GlassCard panel>
-          <div className="flex items-center justify-between mb-4">
+          <div className="flex items-start justify-between gap-3 mb-5">
             <div>
-              <h2 className="text-base font-medium text-[var(--text-primary)]">
+              <h2 className="type-card-title">
                 Monthly Cost Comparison (INR)
               </h2>
-              <p className="text-xs text-[var(--text-secondary)]">
+              <p className="text-sm text-[var(--text-secondary)] mt-1">
                 Compute, storage (₹2/GB), and egress (₹5/GB)
               </p>
             </div>
             <Link
               href="/cost-comparison"
-              className="text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+              className="text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)] shrink-0"
             >
               Details →
             </Link>
           </div>
           <div className="h-72">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={costComparison.options}>
-                <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} />
-                <XAxis
-                  dataKey="label"
-                  tick={{ fill: axisFill, fontSize: 12 }}
-                  tickFormatter={(v: string) => v.split(" ")[0]}
-                />
-                <YAxis tick={{ fill: axisFill, fontSize: 12 }} />
-                <Tooltip
-                  contentStyle={{
-                    backgroundColor: "var(--surface-dialog)",
-                    borderColor: "var(--border-panel)",
-                    borderRadius: "12px",
-                    color: "var(--text-primary)",
-                  }}
-                  formatter={(value) => [
-                    `₹${Number(value).toLocaleString("en-IN")}`,
-                    "Monthly Total",
-                  ]}
-                />
-                <Bar
-                  dataKey="totalMonthlyInr"
-                  radius={[6, 6, 0, 0]}
-                  isAnimationActive={false}
-                >
-                  {costComparison.options.map((entry) => (
-                    <Cell
-                      key={entry.id}
-                      fill={entry.isCheapest ? primaryBar : secondaryBar}
-                    />
-                  ))}
-                </Bar>
-              </BarChart>
-            </ResponsiveContainer>
+            <DashboardCostBarChart
+              options={costComparison.options}
+              primaryBar={primaryBar}
+              secondaryBar={secondaryBar}
+              gridStroke={gridStroke}
+              axisFill={axisFill}
+            />
           </div>
         </GlassCard>
 
         <GlassCard panel>
-          <div className="flex items-center justify-between mb-4">
+          <div className="flex items-start justify-between gap-3 mb-5">
             <div>
-              <h2 className="text-base font-medium text-[var(--text-primary)]">
+              <h2 className="type-card-title">
                 24-Hour Elastic Scaling
               </h2>
-              <p className="text-xs text-[var(--text-secondary)]">
+              <p className="text-sm text-[var(--text-secondary)] mt-1">
                 Required vs Available instances (1-hour scale-up delay)
               </p>
             </div>
             <Link
               href="/simulator"
-              className="text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+              className="text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)] shrink-0"
             >
               Simulate →
             </Link>
           </div>
           <div className="h-72">
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={elasticity.hourly}>
-                <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} />
-                <XAxis
-                  dataKey="hourLabel"
-                  tick={{ fill: axisFill, fontSize: 11 }}
-                />
-                <YAxis allowDecimals={false} tick={{ fill: axisFill, fontSize: 11 }} />
-                <Tooltip
-                  contentStyle={{
-                    backgroundColor: "var(--surface-dialog)",
-                    borderColor: "var(--border-panel)",
-                    borderRadius: "12px",
-                    color: "var(--text-primary)",
-                  }}
-                />
-                <Area
-                  type="monotone"
-                  dataKey="fixedPeakInstances"
-                  name="Fixed Peak"
-                  stroke="#52525B"
-                  fill="#52525B"
-                  fillOpacity={0.12}
-                  isAnimationActive={false}
-                />
-                <Area
-                  type="stepAfter"
-                  dataKey="requiredInstances"
-                  name="Required"
-                  stroke="#A1A1AA"
-                  fill="#A1A1AA"
-                  fillOpacity={0.18}
-                  isAnimationActive={false}
-                />
-                <Area
-                  type="stepAfter"
-                  dataKey="availableInstances"
-                  name="Available (Elastic)"
-                  stroke={primaryBar}
-                  fill={primaryBar}
-                  fillOpacity={0.22}
-                  isAnimationActive={false}
-                />
-              </AreaChart>
-            </ResponsiveContainer>
+            <DashboardElasticAreaChart
+              hourly={elasticity.hourly}
+              primaryBar={primaryBar}
+              gridStroke={gridStroke}
+              axisFill={axisFill}
+            />
           </div>
         </GlassCard>
       </div>
 
       {/* Architectural Trade-offs & Next Actions */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-        <GlassCard>
-          <div className="text-sm font-medium text-[var(--text-primary)]">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <GlassCard className="space-y-3">
+          <h2 className="type-card-title">
             Architectural Trade-Offs
-          </div>
-          <p className="text-xs text-[var(--text-secondary)] mt-1.5">
+          </h2>
+          <p className="text-sm text-[var(--text-secondary)] leading-[1.55]">
             {recommendation.serviceModel.reason}{" "}
             {recommendation.deploymentModel.reason}
           </p>
-          <ul className="mt-3 space-y-1 text-xs text-[var(--text-muted)]">
+          <ul className="space-y-1.5 text-xs text-[var(--text-muted)]">
             {recommendation.serviceModel.limitations.map((lim) => (
               <li key={lim}>• {lim}</li>
             ))}
@@ -324,17 +265,17 @@ export default function DashboardPage() {
         </GlassCard>
 
         <GlassCard className="flex flex-col justify-between gap-4">
-          <div>
-            <div className="text-sm font-medium text-[var(--text-primary)]">
+          <div className="space-y-2">
+            <h2 className="type-card-title">
               Recommended Next Actions
-            </div>
-            <p className="text-xs text-[var(--text-secondary)] mt-1.5 max-w-[68ch]">
+            </h2>
+            <p className="text-sm text-[var(--text-secondary)] leading-[1.55] max-w-[68ch]">
               {elasticity.slaBreachHours24h > 0
                 ? `${elasticity.slaBreachHours24h} SLA breach hour(s) detected under reactive +1/hr scaling. Inspect the Simulator or consider Reserved base capacity.`
                 : "Zero physical SLA breaches under reactive scaling. Save this scenario to compare against alternative templates."}
             </p>
           </div>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-2.5">
             <Link href="/simulator" className="glass-btn glass-btn--sm">
               Inspect Simulator
             </Link>
@@ -352,35 +293,36 @@ export default function DashboardPage() {
       </div>
 
       {/* Accessible Chart Table Alternative */}
-      <details className="glass-card text-xs">
+      <details className="glass-card text-sm">
         <summary className="cursor-pointer font-medium text-[var(--text-primary)]">
           Accessible Cost Summary Table (All 5 Options)
         </summary>
-        <div className="mt-3 overflow-x-auto">
-          <table className="w-full text-left">
-            <thead className="text-[var(--text-muted)] border-b border-[var(--border-hairline)]">
+        <div className="mt-4 overflow-x-auto">
+          <table className="w-full text-left text-sm">
+            <thead className="text-xs uppercase tracking-[0.05em] text-[var(--text-muted)] border-b border-[var(--border-hairline)]">
               <tr>
-                <th className="py-2 pr-4">Option</th>
-                <th className="py-2 pr-4 text-right">Compute</th>
-                <th className="py-2 pr-4 text-right">Storage</th>
-                <th className="py-2 pr-4 text-right">Egress</th>
-                <th className="py-2 text-right">Total / mo</th>
+                <th className="py-2.5 pr-4 font-medium">Option</th>
+                <th className="py-2.5 pr-4 text-right font-medium">Compute</th>
+                <th className="py-2.5 pr-4 text-right font-medium">Storage</th>
+                <th className="py-2.5 pr-4 text-right font-medium">Egress</th>
+                <th className="py-2.5 text-right font-medium">Total / mo</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--border-hairline)] tabular-nums">
               {costComparison.options.map((o) => (
                 <tr key={o.id}>
-                  <td className="py-2 pr-4">{o.label}</td>
-                  <td className="py-2 pr-4 text-right">₹{o.computeInr.toLocaleString("en-IN")}</td>
-                  <td className="py-2 pr-4 text-right">₹{o.storageInr.toLocaleString("en-IN")}</td>
-                  <td className="py-2 pr-4 text-right">₹{o.transferInr.toLocaleString("en-IN")}</td>
-                  <td className="py-2 text-right font-medium">₹{o.totalMonthlyInr.toLocaleString("en-IN")}</td>
+                  <td className="py-2.5 pr-4">{o.label}</td>
+                  <td className="py-2.5 pr-4 text-right">₹{o.computeInr.toLocaleString("en-IN")}</td>
+                  <td className="py-2.5 pr-4 text-right">₹{o.storageInr.toLocaleString("en-IN")}</td>
+                  <td className="py-2.5 pr-4 text-right">₹{o.transferInr.toLocaleString("en-IN")}</td>
+                  <td className="py-2.5 text-right font-medium">₹{o.totalMonthlyInr.toLocaleString("en-IN")}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
       </details>
+      </div>
 
       <SaveScenarioModal
         workload={workload}

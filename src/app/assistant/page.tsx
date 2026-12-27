@@ -165,18 +165,19 @@ export default function AssistantPage() {
         ) : undefined
       }
     >
+      <div className="space-y-6">
       {/* Disclosure + Active Context */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 mb-6">
-        <GlassCard panel className="lg:col-span-2 flex items-start gap-3">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <GlassCard panel className="lg:col-span-2 flex items-start gap-3.5">
           <ShieldCheck
             className="w-5 h-5 text-[var(--text-primary)] shrink-0 mt-0.5"
             strokeWidth={1.85}
           />
-          <div className="space-y-1 text-sm text-[var(--text-secondary)]">
-            <div className="text-base font-medium text-[var(--text-primary)]">
+          <div className="space-y-1.5 text-sm text-[var(--text-secondary)]">
+            <div className="type-card-title">
               External AI Disclosure &amp; Grounded Calculations
             </div>
-            <p className="max-w-[68ch] leading-[1.55]">
+            <p className="max-w-[68ch] leading-[1.6]">
               Questions are sent to the external Groq API using only your active
               workload parameters and deterministic CloudWise metrics. User
               emails, secrets, and private saved scenarios are never transmitted.
@@ -186,9 +187,9 @@ export default function AssistantPage() {
           </div>
         </GlassCard>
 
-        <GlassCard panel className="space-y-2">
-          <div className="flex items-center justify-between">
-            <span className="text-xs text-[var(--text-muted)]">
+        <GlassCard panel className="space-y-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="type-eyebrow">
               Active Context
             </span>
             <span className="mono-badge">
@@ -196,10 +197,10 @@ export default function AssistantPage() {
               {estimate.recommendation.deploymentModel.recommendedModel}
             </span>
           </div>
-          <div className="text-sm font-medium text-[var(--text-primary)] truncate">
+          <div className="type-card-title truncate">
             {workload.workloadName}
           </div>
-          <div className="text-xs text-[var(--text-secondary)] tabular-nums">
+          <div className="text-sm text-[var(--text-secondary)] tabular-nums">
             {workload.users.toLocaleString("en-IN")} users · Peak{" "}
             {estimate.recommendation.peakTrafficRps} req/s · Cheapest ₹
             {estimate.costComparison.cheapestMonthlyInr.toLocaleString("en-IN")}
@@ -210,14 +211,14 @@ export default function AssistantPage() {
 
       {/* Authentication Gate */}
       {signedIn === false && (
-        <GlassCard panel className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <GlassCard panel className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-start gap-3">
             <Compass className="w-5 h-5 text-[var(--text-primary)] shrink-0 mt-0.5" />
             <div>
-              <div className="text-sm font-medium text-[var(--text-primary)]">
+              <div className="type-card-title">
                 Sign in required for CloudWise AI
               </div>
-              <p className="text-xs text-[var(--text-secondary)] mt-0.5">
+              <p className="text-sm text-[var(--text-secondary)] mt-1">
                 AI requests are authenticated and rate-limited per account.
                 Manual workload planning, cost comparison, and elasticity
                 simulation remain available without signing in.
@@ -231,8 +232,8 @@ export default function AssistantPage() {
       )}
 
       {/* Quick Prompts */}
-      <div className="mb-5">
-        <div className="text-xs text-[var(--text-muted)] mb-2">
+      <div>
+        <div className="type-eyebrow mb-3">
           Suggested questions for {workload.workloadName}
         </div>
         <div className="flex flex-wrap gap-2">
@@ -413,6 +414,7 @@ export default function AssistantPage() {
           )}
         </form>
       </GlassCard>
+      </div>
     </AppShell>
   );
 }

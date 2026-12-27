@@ -16,3 +16,5 @@
 | Bonus C: Downloadable PDF Report | `src/lib/pdf-report.ts` | `/dashboard`, `/cost-comparison`, `/scenario/[id]` | `tests/e2e.spec.ts` download event | Passed |
 | Bonus D: Plain English Workload Input | `src/app/api/parse-workload/route.ts` | `/workload` | Deterministic parser wired; HF token optional/untested | Deterministic active |
 | 8-Section README + Architecture Diagram + Demo Script + Viva Q&A | `README.md`, `docs/*` | — | Verified 8-section order | Passed |
+| CloudWise AI Advisor & Groq Structured Parser | `src/app/assistant/page.tsx`, `src/app/api/ai/assistant/route.ts`, `src/lib/ai/*` | `src/lib/__tests__/ai.test.ts`, `tests/e2e.spec.ts` | Mocked + live Groq verified, `401` unauth & fallback tested | Passed |
+| Architecture Diagram (PNG + PDF) & Final Audit | `docs/architecture-diagram.png`, `docs/architecture-diagram.pdf`, `docs/FINAL_AUDIT.md` | — | Generated & inspected | Passed |

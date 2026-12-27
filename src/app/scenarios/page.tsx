@@ -155,10 +155,10 @@ export default function ScenariosPage() {
       ) : scenarios.length === 0 ? (
         <GlassCard panel className="p-12 text-center space-y-3">
           <Database className="w-8 h-8 text-[var(--text-muted)] mx-auto" />
-          <h3 className="text-base font-medium text-[var(--text-primary)]">
+          <h3 className="type-card-title">
             No saved scenarios yet
           </h3>
-          <p className="text-xs text-[var(--text-secondary)] max-w-md mx-auto">
+          <p className="text-sm text-[var(--text-secondary)] max-w-md mx-auto">
             Configure a workload and save it to Supabase PostgreSQL to generate
             a shareable <code>/scenario/[id]</code> URL and compare scenarios
             side-by-side.
@@ -211,11 +211,11 @@ export default function ScenariosPage() {
                   <div>
                     <Link
                       href={`/scenario/${s.id}`}
-                      className="text-base font-medium text-[var(--text-primary)] hover:underline"
+                      className="type-card-title hover:underline"
                     >
                       {s.name}
                     </Link>
-                    <div className="text-xs text-[var(--text-secondary)] mt-1">
+                    <div className="text-sm text-[var(--text-secondary)] mt-1">
                       {s.workloadType} • {s.users.toLocaleString("en-IN")} users
                       • {s.storageGb} GB • {s.dataOutGb} GB egress
                     </div>
@@ -226,28 +226,28 @@ export default function ScenariosPage() {
                   </span>
                 </div>
 
-                <div className="grid grid-cols-3 gap-2 mt-4 text-xs">
-                  <div className="p-2.5 rounded-[12px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)]">
-                    <div className="text-[var(--text-muted)]">Cheapest/mo</div>
-                    <div className="tabular-nums font-medium text-[var(--text-primary)] mt-0.5">
+                <div className="grid grid-cols-3 gap-3 mt-4 text-sm">
+                  <div className="p-3 rounded-[12px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)]">
+                    <div className="type-kpi-label">Cheapest/mo</div>
+                    <div className="tabular-nums font-medium text-[var(--text-primary)] mt-1">
                       ₹
                       {s.costBreakdown.cheapestMonthlyInr.toLocaleString(
                         "en-IN",
                       )}
                     </div>
                   </div>
-                  <div className="p-2.5 rounded-[12px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)]">
-                    <div className="text-[var(--text-muted)]">Elastic Save</div>
-                    <div className="tabular-nums font-medium text-[var(--text-primary)] mt-0.5">
+                  <div className="p-3 rounded-[12px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)]">
+                    <div className="type-kpi-label">Elastic Save</div>
+                    <div className="tabular-nums font-medium text-[var(--text-primary)] mt-1">
                       ₹
                       {s.elasticityResults.monthlySavingsInr.toLocaleString(
                         "en-IN",
                       )}
                     </div>
                   </div>
-                  <div className="p-2.5 rounded-[12px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)]">
-                    <div className="text-[var(--text-muted)]">SLA Breach</div>
-                    <div className="tabular-nums font-medium text-[var(--text-primary)] mt-0.5">
+                  <div className="p-3 rounded-[12px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)]">
+                    <div className="type-kpi-label">SLA Breach</div>
+                    <div className="tabular-nums font-medium text-[var(--text-primary)] mt-1">
                       {s.elasticityResults.slaBreachHours24h} hrs
                     </div>
                   </div>

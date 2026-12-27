@@ -60,7 +60,7 @@ export default function RecommendationPage() {
             <GlassCard key={card.title} panel className="space-y-5">
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <div className="text-[11px] font-medium uppercase tracking-[0.05em] text-[var(--text-muted)] inline-flex items-center">
+                  <div className="type-eyebrow inline-flex items-center">
                     {card.title}
                     {card.title === "Recommended Service Model" ? (
                       <InfoTooltip
@@ -74,24 +74,21 @@ export default function RecommendationPage() {
                       />
                     )}
                   </div>
-                  <div
-                    className="mt-2 font-medium text-[var(--text-primary)] tracking-[-0.03em]"
-                    style={{ fontSize: "var(--type-balance)" }}
-                  >
+                  <div className="mt-2 type-kpi-value">
                     {d.recommendedModel}
                   </div>
                 </div>
-                <div className="w-11 h-11 rounded-[14px] border border-[var(--border-glass)] bg-[var(--bg-subtle)] flex items-center justify-center text-[var(--text-primary)]">
+                <div className="w-11 h-11 rounded-[14px] border border-[var(--border-glass)] bg-[var(--bg-subtle)] flex items-center justify-center text-[var(--text-primary)] shrink-0">
                   <Icon className="w-5 h-5" strokeWidth={1.85} />
                 </div>
               </div>
 
-              <div className="p-4 rounded-[14px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-sm text-[var(--text-primary)] leading-relaxed">
+              <div className="p-4 rounded-[14px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-sm text-[var(--text-primary)] leading-[1.6]">
                 {d.reason}
               </div>
 
               <div>
-                <h3 className="text-[11px] font-medium uppercase tracking-[0.05em] text-[var(--text-muted)] mb-2">
+                <h3 className="type-eyebrow mb-2.5">
                   Influencing Input Factors
                 </h3>
                 <ul className="space-y-1.5 text-sm text-[var(--text-secondary)]">
@@ -106,11 +103,11 @@ export default function RecommendationPage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="p-4 rounded-[14px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)]">
-                  <h4 className="text-[11px] font-medium uppercase tracking-[0.05em] text-[var(--text-primary)] mb-2 flex items-center gap-1.5">
+                  <h4 className="type-eyebrow !text-[var(--text-primary)] mb-2.5 flex items-center gap-1.5">
                     <CheckCircle2 className="w-3.5 h-3.5" />
                     Advantages
                   </h4>
-                  <ul className="space-y-1.5 text-xs text-[var(--text-secondary)]">
+                  <ul className="space-y-1.5 text-sm text-[var(--text-secondary)]">
                     {d.advantages.map((adv) => (
                       <li key={adv}>• {adv}</li>
                     ))}
@@ -118,11 +115,11 @@ export default function RecommendationPage() {
                 </div>
 
                 <div className="p-4 rounded-[14px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)]">
-                  <h4 className="text-[11px] font-medium uppercase tracking-[0.05em] text-[var(--text-primary)] mb-2 flex items-center gap-1.5">
+                  <h4 className="type-eyebrow !text-[var(--text-primary)] mb-2.5 flex items-center gap-1.5">
                     <AlertCircle className="w-3.5 h-3.5" />
                     Limitations
                   </h4>
-                  <ul className="space-y-1.5 text-xs text-[var(--text-secondary)]">
+                  <ul className="space-y-1.5 text-sm text-[var(--text-secondary)]">
                     {d.limitations.map((lim) => (
                       <li key={lim}>• {lim}</li>
                     ))}
@@ -131,10 +128,10 @@ export default function RecommendationPage() {
               </div>
 
               <div className="p-4 rounded-[14px] border border-[var(--border-glass)] bg-[var(--surface-input)]">
-                <div className="text-xs font-medium text-[var(--text-primary)]">
+                <div className="text-sm font-medium text-[var(--text-primary)]">
                   Alternative Considered: {d.alternativeModel}
                 </div>
-                <p className="text-xs text-[var(--text-secondary)] mt-1">
+                <p className="text-sm text-[var(--text-secondary)] mt-1 leading-[1.55]">
                   {d.alternativeWhyNotSelected}
                 </p>
               </div>
