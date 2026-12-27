@@ -91,6 +91,7 @@ export default function ElasticitySimulatorPage() {
           min={0.25}
           max={3}
           step={0.25}
+          aria-label="Traffic surge multiplier"
           value={multiplier}
           onChange={(e) => setMultiplier(Number(e.target.value))}
           className="w-full accent-[var(--text-primary)]"
@@ -105,7 +106,9 @@ export default function ElasticitySimulatorPage() {
 
       <GlassCard panel className="mb-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="font-medium">What if we schedule before the peak?</h2>
+          <h2 className="font-medium">
+            Reactive (+1 instance/hr) vs Theoretical Benchmark (Ideal Forecast)
+          </h2>
           <div className="flex gap-2">
             {[false, true].map((flag) => (
               <GlassButton
@@ -115,7 +118,7 @@ export default function ElasticitySimulatorPage() {
                 aria-pressed={flag === scheduled}
                 onClick={() => setScheduled(flag)}
               >
-                {flag ? "Pre-scale" : "Reactive"}
+                {flag ? "Pre-scale (Theoretical)" : "Reactive"}
               </GlassButton>
             ))}
           </div>

@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { SaveScenarioModal } from "@/components/SaveScenarioModal";
-import { GlassButton, GlassCard, GlassLoader } from "@/components/ui/Glass";
+import { GlassButton, GlassCard, GlassInput, GlassLoader } from "@/components/ui/Glass";
 import { useWorkload } from "@/context/WorkloadContext";
 import type { SavedScenarioDTO } from "@/lib/types";
 
@@ -25,6 +25,29 @@ export default function ScenariosPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [saveOpen, setSaveOpen] = useState(false);
+  const [search, setSearch] = useState("");
+  const [sortBy, setSortBy] = useState<"newest" | "cheapest" | "savings">("newest");
+
+  const visibleScenarios = React.useMemo(() => {
+    const q = search.trim().toLowerCase();
+    const filtered = q
+      ? scenarios.filter(
+          (s) =>
+            s.name.toLowerCase().includes(q) ||
+            s.workloadType.toLowerCase().includes(q) ||
+            s.workloadName.toLowerCase().includes(q),
+        )
+      : scenarios;
+    return [...filtered].sort((a, b) => {
+      if (sortBy === "cheapest") {
+        return a.costBreakdown.cheapestMonthlyInr - b.costBreakdown.cheapestMonthlyInr;
+      }
+      if (sortBy === "savings") {
+        return b.elasticityResults.monthlySavingsInr - a.elasticityResults.monthlySavingsInr;
+      }
+      return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+    });
+  }, [scenarios, search, sortBy]);
   const fetchScenarios = useCallback(async () => {
     setError(null);
     try {
@@ -152,8 +175,32 @@ export default function ScenariosPage() {
           </div>
         </GlassCard>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 stagger-grid">
-          {scenarios.map((s) => (
+        <div className="space-y-4">
+          <div className="flex flex-col sm:flex-row gap-3">
+            <div className="flex-1">
+              <GlassInput
+                type="search"
+                aria-label="Search saved scenarios"
+                placeholder="Search by scenario name or workload type..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+            </div>
+            <select
+              aria-label="Sort scenarios"
+              value={sortBy}
+              onChange={(e) =>
+                setSortBy(e.target.value as "newest" | "cheapest" | "savings")
+              }
+              className="glass-select sm:w-52"
+            >
+              <option value="newest">Sort: Newest</option>
+              <option value="cheapest">Sort: Lowest Monthly Cost</option>
+              <option value="savings">Sort: Highest Elastic Savings</option>
+            </select>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 stagger-grid">
+            {visibleScenarios.map((s) => (
             <GlassCard
               key={s.id}
               interactive
@@ -240,6 +287,7 @@ export default function ScenariosPage() {
               </div>
             </GlassCard>
           ))}
+          </div>
         </div>
       )}
 

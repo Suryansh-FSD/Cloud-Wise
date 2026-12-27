@@ -215,14 +215,11 @@ describe("Elasticity Simulator (1-hour scale-up delay & SLA breaches)", () => {
     expect(sim.monthlySavingsInr).toBe(0);
   });
 
-  it("detects SLA breach on sudden traffic spike due to 1-hour scale-up delay", () => {
-    // PaaS effective capacity = 105 req/s.
-    // Hours 0..4 = 50 req/s (1 instance), Hour 5 = 300 req/s (needs 3 instances)
-    // At Hour 5, available = 1, required = 3 -> SLA breach! Scale-up requested for Hour 6.
-    // At Hour 6, available = 3 -> no breach!
+  it("detects SLA breach on sudden traffic spike due to 1-hour scale-up delay and +1 instance/hour rule", () => {
     const curve = Array(24).fill(50);
     curve[5] = 300;
     curve[6] = 300;
+    curve[7] = 300;
 
     const sim = runElasticitySimulation(curve);
     expect(sim.hourly[5].requiredInstances).toBe(3);
@@ -230,13 +227,39 @@ describe("Elasticity Simulator (1-hour scale-up delay & SLA breaches)", () => {
     expect(sim.hourly[5].slaBreach).toBe(true);
     expect(sim.hourly[5].scalingEvent).toBe("scale-up-requested");
 
-    expect(sim.hourly[6].availableInstances).toBe(3);
+    expect(sim.hourly[6].availableInstances).toBe(2);
+    expect(sim.hourly[6].targetMiss).toBe(true);
     expect(sim.hourly[6].slaBreach).toBe(false);
-    expect(sim.hourly[6].scalingEvent).toBe("scaled-up");
+    expect(sim.hourly[6].scalingEvent).toBe("scale-up-requested");
+
+    expect(sim.hourly[7].availableInstances).toBe(3);
+    expect(sim.hourly[7].slaBreach).toBe(false);
+    expect(sim.hourly[7].scalingEvent).toBe("scaled-up");
 
     expect(sim.slaBreachHours24h).toBe(1);
     expect(sim.monthlySavingsInr).toBeGreaterThan(0);
     expect(sim.fixedOverProvisioningWastePct).toBeGreaterThan(0);
+  });
+
+  it("matches official ABES regression: 50 req/s jumping to 500 req/s at 08:00 scales 1->2->3->4->5", () => {
+    const curve = Array(24).fill(50);
+    for (let h = 8; h < 24; h++) {
+      curve[h] = 500;
+    }
+    const sim = runElasticitySimulation(curve);
+    expect(sim.hourly[8].requiredInstances).toBe(5);
+    expect(sim.hourly[8].availableInstances).toBe(1);
+    expect(sim.hourly[9].availableInstances).toBe(2);
+    expect(sim.hourly[10].availableInstances).toBe(3);
+    expect(sim.hourly[11].availableInstances).toBe(4);
+    expect(sim.hourly[12].availableInstances).toBe(5);
+    expect(sim.hourly[8].slaBreach).toBe(true);
+    expect(sim.hourly[9].slaBreach).toBe(true);
+    expect(sim.hourly[10].slaBreach).toBe(true);
+    expect(sim.hourly[11].slaBreach).toBe(false);
+    expect(sim.hourly[11].targetMiss).toBe(true);
+    expect(sim.hourly[12].slaBreach).toBe(false);
+    expect(sim.hourly[12].targetMiss).toBe(false);
   });
 });
 
@@ -317,5 +340,69 @@ describe("Capacity planning", () => {
       early.elasticProvisioningMonthlyCostInr -
         now.elasticProvisioningMonthlyCostInr,
     ).toBe(360);
+  });
+
+  it("handles midnight transition spike (hour 23=50 -> hour 0=300) and immediate scale-down", () => {
+    const curve = Array(24).fill(50);
+    curve[0] = 300; // needs 3 PaaS instances; hour 23 needed 1 -> available[0] = 1 -> breach!
+    curve[1] = 300; // +1 arrives -> available[1] = 2 (300 req/s raw -> no physical breach)
+    curve[2] = 50;  // immediate scale-down to 1
+    const sim = runElasticitySimulation(curve);
+    expect(sim.hourly[0].availableInstances).toBe(1);
+    expect(sim.hourly[0].slaBreach).toBe(true);
+    expect(sim.hourly[0].unservedTrafficRps).toBe(150);
+    expect(sim.hourly[1].availableInstances).toBe(2);
+    expect(sim.hourly[1].slaBreach).toBe(false);
+    expect(sim.hourly[2].availableInstances).toBe(1);
+    expect(sim.hourly[2].scalingEvent).toBe("scaled-down");
+  });
+
+  it("handles maximum supported inputs (1,000,000 users, 100,000 req/s, 1,000,000 GB)", () => {
+    const maxWorkload = makeWorkload({
+      users: 1_000_000,
+      trafficCurve: Array(24).fill(100_000),
+      storageGb: 1_000_000,
+      dataOutGb: 1_000_000,
+    });
+    const res = evaluateWorkload(maxWorkload);
+    expect(res.valid).toBe(true);
+    // 100,000 / 280 = 357.14 -> 358 Large VMs
+    expect(res.costComparison.selectedIaasVm.size).toBe("large");
+    expect(res.costComparison.selectedIaasVm.peakInstances).toBe(358);
+    expect(res.elasticity.slaBreachHours24h).toBe(0);
+  });
+
+  it("computes exact break-even month for high-traffic cloud vs on-premise", () => {
+    // 280 req/s -> 1 Large IaaS Reserved = 1 * 16 * 720 * 0.60 = 6912/mo compute
+    // Wait: 560 req/s -> 2 Large IaaS Reserved = 2 * 6912 = 13824/mo compute; 2 On-prem servers = 480000 capex + 6000/mo
+    // Monthly savings of On-prem recurring vs Reserved IaaS = 13824 - 6000 = 7824/mo -> ceil(480000 / 7824) = Month 62 (>48 -> null)
+    // At 1120 req/s -> 4 Large Reserved = 27648/mo vs 4 On-prem = 960000 capex + 12000/mo -> delta 15648/mo -> Month 62
+    // Wait: 1 On-prem server (400 req/s) vs PaaS? With Reserved IaaS (₹16/hr*0.60 = ₹9.6/hr = ₹6912/mo) vs On-prem (₹240k + ₹3k/mo): delta = ₹3912/mo -> 62 months!
+    // What if On-Demand IaaS (osControl=false? No, Reserved is always included in cloudOptions, so bestCloud is Reserved at ₹6912/mo per 280 req/s -> ~61.4 months break-even).
+    const w = makeWorkload({ trafficCurve: Array(24).fill(280), storageGb: 0, dataOutGb: 0 });
+    const est = evaluateWorkload(w);
+    expect(est.breakEven.onPremUpfrontCapexInr).toBe(240_000);
+    expect(est.breakEven.onPremMonthlyRecurringInr).toBe(3_000);
+    expect(est.breakEven.breakEvenMonth).toBeNull(); // 62 > 48-month horizon
+  });
+
+  it("maintains midnight continuity for extreme workload jumps (5000 -> 50 and 50 -> 5000)", () => {
+    // Drop across midnight: 23:00 = 5000 req/s (48 inst), 00:00 = 50 req/s (1 inst) -> immediate scale-down
+    const dropCurve = Array(24).fill(50);
+    dropCurve[23] = 5000;
+    const dropSim = runElasticitySimulation(dropCurve);
+    expect(dropSim.hourly[0].availableInstances).toBe(1);
+    expect(dropSim.hourly[0].slaBreach).toBe(false);
+
+    // Extreme spike across midnight: 23:00 = 50 req/s (1 inst), 00:00..02:00 = 5000 req/s (48 inst)
+    const spikeCurve = Array(24).fill(50);
+    spikeCurve[0] = 5000;
+    spikeCurve[1] = 5000;
+    spikeCurve[2] = 5000;
+    const spikeSim = runElasticitySimulation(spikeCurve);
+    expect(spikeSim.hourly[0].availableInstances).toBe(1);
+    expect(spikeSim.hourly[1].availableInstances).toBe(2);
+    expect(spikeSim.hourly[2].availableInstances).toBe(3);
+    expect(spikeSim.hourly[0].slaBreach).toBe(true);
   });
 });

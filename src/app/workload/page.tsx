@@ -153,6 +153,7 @@ export default function WorkloadConfiguratorPage() {
           <div className="flex-1">
             <GlassInput
               type="text"
+              aria-label="Describe workload in plain English"
               value={plainEnglish}
               onChange={(e) => setPlainEnglish(e.target.value)}
               placeholder='e.g., "Campus attendance portal for 1200 students, 200 GB storage, 250 req/s peak, data must stay on campus"'
@@ -213,10 +214,14 @@ export default function WorkloadConfiguratorPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs text-[var(--text-secondary)] mb-1.5">
+                <label
+                  htmlFor="wl-name"
+                  className="block text-xs text-[var(--text-secondary)] mb-1.5"
+                >
                   Workload / Application Name
                 </label>
                 <GlassInput
+                  id="wl-name"
                   type="text"
                   required
                   value={draft.workloadName}
@@ -227,10 +232,14 @@ export default function WorkloadConfiguratorPage() {
               </div>
 
               <div>
-                <label className="block text-xs text-[var(--text-secondary)] mb-1.5">
+                <label
+                  htmlFor="wl-users"
+                  className="block text-xs text-[var(--text-secondary)] mb-1.5"
+                >
                   Number of Users
                 </label>
                 <GlassInput
+                  id="wl-users"
                   type="number"
                   min={INPUT_LIMITS.MIN_USERS}
                   max={INPUT_LIMITS.MAX_USERS}
@@ -244,10 +253,14 @@ export default function WorkloadConfiguratorPage() {
               </div>
 
               <div>
-                <label className="block text-xs text-[var(--text-secondary)] mb-1.5">
+                <label
+                  htmlFor="wl-storage"
+                  className="block text-xs text-[var(--text-secondary)] mb-1.5"
+                >
                   Storage Required (GB)
                 </label>
                 <GlassInput
+                  id="wl-storage"
                   type="number"
                   min={INPUT_LIMITS.MIN_STORAGE_GB}
                   max={INPUT_LIMITS.MAX_STORAGE_GB}
@@ -261,10 +274,14 @@ export default function WorkloadConfiguratorPage() {
               </div>
 
               <div>
-                <label className="block text-xs text-[var(--text-secondary)] mb-1.5">
+                <label
+                  htmlFor="wl-egress"
+                  className="block text-xs text-[var(--text-secondary)] mb-1.5"
+                >
                   Monthly Data Transfer Out (GB)
                 </label>
                 <GlassInput
+                  id="wl-egress"
                   type="number"
                   min={INPUT_LIMITS.MIN_DATA_OUT_GB}
                   max={INPUT_LIMITS.MAX_DATA_OUT_GB}
@@ -350,6 +367,7 @@ export default function WorkloadConfiguratorPage() {
                     stroke={strokeColor}
                     fill={strokeColor}
                     fillOpacity={0.18}
+                    isAnimationActive={false}
                   />
                 </AreaChart>
               </ResponsiveContainer>
@@ -371,7 +389,15 @@ export default function WorkloadConfiguratorPage() {
             <GlassButton
               type="button"
               size="sm"
-              onClick={() => applyTemplate(draft.workloadType)}
+              onClick={() => {
+                if (
+                  confirm(
+                    `Reset all 24 hourly traffic values and parameters to the ${draft.workloadType} template?`,
+                  )
+                ) {
+                  applyTemplate(draft.workloadType);
+                }
+              }}
             >
               <RotateCcw className="w-3.5 h-3.5" />
               Reset Template
@@ -384,13 +410,18 @@ export default function WorkloadConfiguratorPage() {
                 key={hour}
                 className="rounded-[12px] border border-[var(--border-hairline)] bg-[var(--surface-input)] p-2.5"
               >
-                <label className="block text-[10px] tabular-nums text-[var(--text-muted)] mb-1">
+                <label
+                  htmlFor={`wl-hour-${hour}`}
+                  className="block text-[10px] tabular-nums text-[var(--text-muted)] mb-1"
+                >
                   {String(hour).padStart(2, "0")}:00
                 </label>
                 <input
+                  id={`wl-hour-${hour}`}
                   type="number"
                   min={0}
                   max={INPUT_LIMITS.MAX_TRAFFIC_RPS}
+                  aria-label={`Traffic at ${String(hour).padStart(2, "0")}:00 in requests per second`}
                   value={val}
                   onChange={(e) => updateHourTraffic(hour, e.target.value)}
                   className="w-full bg-transparent text-sm tabular-nums text-[var(--text-primary)] focus:outline-none"

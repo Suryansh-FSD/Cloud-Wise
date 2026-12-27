@@ -53,6 +53,9 @@
 - [x] `npm test` (20/20 passed)
 - [x] `npm run build` (compiled & built cleanly)
 - [x] Architecture diagram, `README.md`, demo script, viva Q&A
+- [x] Phase F & F.1 QA: 1-instance-at-a-time PaaS elasticity, Playwright E2E, Lighthouse, CI workflow, `docs/REQUIREMENTS_TRACEABILITY.md`, `docs/QA_REPORT.md`
+- [x] Phase G UX & Accessibility: `:focus-visible` rings, `aria-label` & `htmlFor` fixes (`100` a11y on `/dashboard` & `/workload`), `320px` small-mobile check, scenario search/sort, `docs/UX_AUDIT.md`
+- [ ] Push Phase F/F.1/G changes and measure `dub1` production `/health` latency (pending deadline check & approval)
 - [x] Integrate RupeeOS Monochrome Liquid Glass design system (`design-reference/`) across all 11 pages
 - [ ] Visual browser screenshot verification
 - [ ] GitHub / Supabase / Vercel deployment (requires user's Supabase `DATABASE_URL`, `ABES_ROLL_NO`, and GitHub/Vercel credentials)

@@ -59,7 +59,7 @@ export function AppShell({
       {/* Floating Glass Sidebar */}
       <aside className="sidebar" aria-label="Primary Navigation">
         <div className="p-4 flex items-center gap-3 border-b border-[var(--border-hairline)]">
-          <Link href="/" className="flex items-center gap-3">
+          <Link href="/" aria-label="CloudWise Home" className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-[12px] bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] flex items-center justify-center shrink-0 shadow-sm">
               <Cloud className="w-4 h-4" strokeWidth={1.85} />
             </div>
