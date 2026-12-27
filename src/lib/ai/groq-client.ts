@@ -54,65 +54,82 @@ export async function callGroqStructured<T>(options: {
   const fetcher = options.fetchImpl ?? fetch;
 
   const isGptOss = model.includes("gpt-oss");
-  const requestBody: Record<string, unknown> = {
-    model,
-    temperature: 0.2,
-    max_completion_tokens: options.maxTokens ?? 2500,
-    messages: [
-      { role: "system", content: options.systemPrompt },
-      { role: "user", content: options.userPrompt },
-    ],
-    response_format: {
-      type: "json_schema",
-      json_schema: {
-        name: options.jsonSchema.name,
-        strict: true,
-        schema: options.jsonSchema.schema,
-      },
-    },
+  const buildBody = (strictSchema: boolean) => {
+    const body: Record<string, unknown> = {
+      model,
+      temperature: 0.2,
+      max_completion_tokens: options.maxTokens ?? 2500,
+      messages: [
+        {
+          role: "system",
+          content: strictSchema
+            ? options.systemPrompt
+            : `${options.systemPrompt} Respond with valid JSON only matching the exact schema.`,
+        },
+        { role: "user", content: options.userPrompt },
+      ],
+      response_format: strictSchema
+        ? {
+            type: "json_schema",
+            json_schema: {
+              name: options.jsonSchema.name,
+              strict: true,
+              schema: options.jsonSchema.schema,
+            },
+          }
+        : { type: "json_object" },
+    };
+    if (isGptOss) {
+      body.reasoning_effort = "low";
+    }
+    return body;
   };
-  if (isGptOss) {
-    requestBody.reasoning_effort = "low";
-  }
 
-  let response: Response;
-  try {
-    response = await fetcher(GROQ_CHAT_COMPLETIONS_URL, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${apiKey}`,
-      },
-      signal: combinedSignal,
-      body: JSON.stringify(requestBody),
-    });
-  } catch (err) {
-    const isAbort =
-      err instanceof Error &&
-      (err.name === "AbortError" || err.name === "TimeoutError");
-    console.error("[CloudWise AI] Groq network/timeout error", {
-      model,
-      reason: isAbort ? "timeout" : "provider_error",
-    });
-    return {
-      ok: false,
-      model,
-      reason: isAbort ? "timeout" : "provider_error",
-    };
-  }
+  let response: Response | null = null;
+  let errorCode: string | undefined;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const useStrict = attempt === 0;
+    try {
+      response = await fetcher(GROQ_CHAT_COMPLETIONS_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${apiKey}`,
+        },
+        signal: combinedSignal,
+        body: JSON.stringify(buildBody(useStrict)),
+      });
+    } catch (err) {
+      const isAbort =
+        err instanceof Error &&
+        (err.name === "AbortError" || err.name === "TimeoutError");
+      console.error("[CloudWise AI] Groq network/timeout error", {
+        model,
+        reason: isAbort ? "timeout" : "provider_error",
+      });
+      return {
+        ok: false,
+        model,
+        reason: isAbort ? "timeout" : "provider_error",
+      };
+    }
 
-  if (response.status === 429) {
-    console.warn("[CloudWise AI] Groq rate limited", { model, status: 429 });
-    return {
-      ok: false,
-      model,
-      reason: "rate_limited",
-      statusCode: 429,
-    };
-  }
+    if (response.status === 429) {
+      console.warn("[CloudWise AI] Groq rate limited", { model, status: 429 });
+      return {
+        ok: false,
+        model,
+        reason: "rate_limited",
+        statusCode: 429,
+      };
+    }
 
-  if (!response.ok) {
-    let errorCode: string | undefined;
+    if (response.ok) {
+      errorCode = undefined;
+      break;
+    }
+
+    errorCode = undefined;
     try {
       const errBody = (await response.json()) as {
         error?: { code?: string; type?: string };
@@ -121,6 +138,14 @@ export async function callGroqStructured<T>(options: {
     } catch {
       // Ignore non-JSON error body
     }
+
+    if (useStrict && response.status === 400 && errorCode === "json_validate_failed") {
+      console.warn("[CloudWise AI] Retrying with json_object after strict schema rejection", {
+        model,
+      });
+      continue;
+    }
+
     console.error("[CloudWise AI] Groq HTTP error", {
       model,
       status: response.status,
@@ -131,6 +156,15 @@ export async function callGroqStructured<T>(options: {
       model,
       reason: "provider_error",
       statusCode: response.status,
+    };
+  }
+
+  if (!response || !response.ok) {
+    return {
+      ok: false,
+      model,
+      reason: "provider_error",
+      statusCode: response?.status,
     };
   }
 

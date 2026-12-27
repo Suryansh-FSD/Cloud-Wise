@@ -114,6 +114,37 @@ describe("CloudWise AI Security, Groq Client & Fallback", () => {
       expect(JSON.stringify(errSpy.mock.calls)).not.toContain(
         "gsk_secret_should_not_leak",
       );
+
+      const retryFetch = vi
+        .fn()
+        .mockResolvedValueOnce(
+          new Response(
+            JSON.stringify({
+              error: {
+                message: "json_validate_failed",
+                code: "json_validate_failed",
+              },
+            }),
+            { status: 400 },
+          ),
+        )
+        .mockResolvedValueOnce(
+          new Response(
+            JSON.stringify({
+              choices: [{ message: { content: JSON.stringify({ ok: true }) } }],
+            }),
+            { status: 200 },
+          ),
+        );
+      const rRetry = await callGroqStructured({
+        systemPrompt: "s",
+        userPrompt: "u",
+        jsonSchema: { name: "s", schema: { type: "object" } },
+        validator: z.object({ ok: z.boolean() }),
+        fetchImpl: retryFetch as unknown as typeof fetch,
+      });
+      expect(rRetry.ok).toBe(true);
+      expect(retryFetch).toHaveBeenCalledTimes(2);
     } finally {
       errSpy.mockRestore();
     }
