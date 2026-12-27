@@ -158,6 +158,10 @@ export async function callGroqStructured<T>(options: {
 
   const validated = options.validator.safeParse(parsedJson);
   if (!validated.success) {
+    console.warn("[CloudWise AI] Groq response failed schema validation", {
+      model,
+      issueCount: validated.error.issues.length,
+    });
     return { ok: false, model, reason: "malformed_response" };
   }
 

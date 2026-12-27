@@ -30,13 +30,15 @@ const aiProposalSchema = z.object({
   inferredFields: z
     .array(
       z.object({
-        field: z.string().max(40),
-        value: z.string().max(120),
-        assumption: z.string().max(240),
+        field: z.string().trim().transform((s) => s.slice(0, 40)),
+        value: z.string().trim().transform((s) => s.slice(0, 120)),
+        assumption: z.string().trim().transform((s) => s.slice(0, 240)),
       }),
     )
-    .max(10),
-  clarificationQuestions: z.array(z.string().max(200)).max(5),
+    .transform((arr) => arr.slice(0, 10)),
+  clarificationQuestions: z
+    .array(z.string().trim().transform((s) => s.slice(0, 200)))
+    .transform((arr) => arr.slice(0, 5)),
 });
 
 const GROQ_PARSE_JSON_SCHEMA = {

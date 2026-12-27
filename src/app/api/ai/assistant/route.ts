@@ -32,10 +32,14 @@ const assistantRequestSchema = z.object({
 });
 
 const aiAssistantResponseSchema = z.object({
-  answer: z.string().min(1).max(2500),
-  keyMetricsUsed: z.array(z.string().max(180)).max(6),
-  optimizationSuggestions: z.array(z.string().max(240)).max(5),
-  whatIfHint: z.string().max(260),
+  answer: z.string().trim().min(1).transform((s) => s.slice(0, 2500)),
+  keyMetricsUsed: z
+    .array(z.string().trim().min(1).transform((s) => s.slice(0, 180)))
+    .transform((arr) => arr.slice(0, 8)),
+  optimizationSuggestions: z
+    .array(z.string().trim().min(1).transform((s) => s.slice(0, 280)))
+    .transform((arr) => arr.slice(0, 6)),
+  whatIfHint: z.string().trim().transform((s) => s.slice(0, 320)),
 });
 
 const GROQ_ASSISTANT_SCHEMA = {
