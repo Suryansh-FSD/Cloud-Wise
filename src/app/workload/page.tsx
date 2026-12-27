@@ -284,8 +284,9 @@ export default function WorkloadConfiguratorPage() {
               <button
                 key={type}
                 type="button"
+                aria-pressed={active}
                 onClick={() => applyTemplate(type)}
-                className={`glass-card !p-3.5 text-left transition-all cursor-pointer ${
+                className={`cw-template glass-card !p-3.5 text-left transition-all cursor-pointer ${
                   active
                     ? "!border-[var(--border-strong)] !bg-[var(--nav-active-bg)]"
                     : "hover:!border-[var(--border-panel)]"

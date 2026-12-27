@@ -215,3 +215,113 @@
 @media screen and (prefers-reduced-motion: no-preference) {
   .cw-arrive { animation: cwLift 600ms cubic-bezier(.2,.7,.2,1) backwards; }
 }
+
+/* Data interaction remains available even with motion switched off. */
+.cw-demand:has(input:focus-visible) {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 4px;
+}
+.cw-demand .bar-grow[data-selected="true"] {
+  box-shadow: 0 0 14px color-mix(in srgb, var(--text-primary) 45%, transparent);
+}
+.cw-reading { display: inline-block; }
+.cw-thinking { display: inline-flex; gap: 4px; margin-inline-start: 6px; }
+.cw-thinking i { width: 4px; height: 4px; background: currentColor; border-radius: 50%; }
+
+@keyframes cwUnfold {
+  from { opacity: .18; transform: perspective(950px) translateY(48px) rotateX(14deg) scale(.91); }
+  68% { transform: perspective(950px) translateY(-5px) rotateX(-1deg) scale(1.005); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes cwTrace {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0); }
+}
+@keyframes cwSpring {
+  from { scale: .86; opacity: .42; }
+  60% { scale: 1.035; opacity: 1; }
+  to { scale: 1; }
+}
+@keyframes cwBars {
+  from { transform: scaleY(.04); }
+  72% { transform: scaleY(1.045); }
+  to { transform: scaleY(1); }
+}
+@keyframes cwAnswer {
+  from { opacity: .3; translate: var(--side, -12px) 14px; scale: .97; }
+  to { opacity: 1; translate: 0 0; scale: 1; }
+}
+@keyframes cwDot {
+  0%, 60%, 100% { translate: 0 0; opacity: .4; }
+  30% { translate: 0 -5px; opacity: 1; }
+}
+@keyframes cwTurn {
+  from { rotate: -80deg; scale: .48; }
+  75% { rotate: 12deg; scale: 1.14; }
+  to { rotate: 0deg; scale: 1; }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .hero-preview-enter { animation: cwUnfold 820ms cubic-bezier(.2,.75,.3,1) backwards; }
+  .hero-stagger > h1, main.page-enter h1 {
+    animation: cwLift 620ms cubic-bezier(.16,.85,.22,1) backwards;
+  }
+  .hero-preview-enter .mono-badge { animation: cwSpring 460ms 380ms backwards; }
+  .cw-demand .bar-grow {
+    animation-name: cwBars;
+    animation-fill-mode: backwards;
+    transition: height 260ms, opacity 140ms, box-shadow 160ms;
+  }
+  .cw-reading { animation: cwFadeUp 160ms ease-out backwards; }
+
+  /* Grow each column from its actual baseline. Leave axes and tooltips live. */
+  .cw-plot-in .recharts-bar-rectangle {
+    transform-box: fill-box;
+    transform-origin: center bottom;
+    animation: cwBars 660ms cubic-bezier(.22,.72,.26,1) backwards;
+  }
+  .cw-plot-in .recharts-bar-rectangle:nth-child(2) { animation-delay: 75ms; }
+  .cw-plot-in .recharts-bar-rectangle:nth-child(3) { animation-delay: 150ms; }
+  .cw-plot-in .recharts-bar-rectangle:nth-child(4) { animation-delay: 225ms; }
+  .cw-plot-in .recharts-bar-rectangle:nth-child(5) { animation-delay: 300ms; }
+  .cw-plot-in :is(.recharts-area, .recharts-line) {
+    animation: cwTrace 1100ms cubic-bezier(.3,.65,.25,1) backwards;
+  }
+  .cw-plot-in .recharts-line:nth-of-type(even) { animation-delay: 140ms; }
+
+  header [role="menu"], header + nav, .glass-dialog-enter {
+    transform-origin: top center;
+    animation: cwAnswer 320ms cubic-bezier(.15,.85,.3,1.2) backwards;
+    --side: 0px;
+  }
+  header .glass-icon-btn :is(.lucide-sun, .lucide-moon) { animation: cwTurn 450ms ease-out; }
+  .glass-tab:is(.active,.is-active), .glass-nav-item.active svg,
+  .cw-template[aria-pressed="true"] > div, [aria-current="step"] > span {
+    animation: cwSpring 390ms ease-out;
+  }
+  details[open] > :not(summary) { animation: cwFadeUp 300ms ease-out; }
+  [data-speaker] { animation: cwAnswer 380ms cubic-bezier(.2,.8,.28,1) backwards; }
+  [data-speaker="user"] { --side: 12px; }
+  .cw-thinking i { animation: cwDot 1s ease-in-out infinite; }
+  .cw-thinking i:nth-child(2) { animation-delay: 120ms; }
+  .cw-thinking i:nth-child(3) { animation-delay: 240ms; }
+
+  @media (hover: hover) {
+    .glass-btn::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(110deg, transparent 28%, currentColor 50%, transparent 72%);
+      opacity: .14;
+      transform: translateX(-100%);
+      pointer-events: none;
+    }
+    .glass-btn:enabled:hover::after, a.glass-btn:hover::after {
+      animation: glassShimmer 650ms ease-out;
+    }
+    :is(.glass-nav-item, .glass-btn, .cw-feature) svg {
+      transition: translate 260ms, scale 340ms cubic-bezier(.25,1.9,.45,1);
+    }
+    :is(.glass-nav-item, .cw-feature):hover svg { scale: 1.17; }
+    .glass-btn:hover .lucide-arrow-right { translate: 4px 0; }
+  }
+}

@@ -269,6 +269,7 @@ export default function AssistantPage() {
             {messages.map((m) => (
               <div
                 key={m.id}
+                data-speaker={m.role}
                 className={`page-enter rounded-[16px] p-4 border ${
                   m.role === "user"
                     ? "border-[var(--border-panel)] bg-[var(--bg-subtle)] ml-auto max-w-2xl"
@@ -345,7 +346,8 @@ export default function AssistantPage() {
                 className="rounded-[16px] p-4 border border-[var(--border-hairline)] bg-[var(--surface-input)] max-w-3xl space-y-2.5"
               >
                 <div className="text-[11px] font-medium uppercase tracking-[0.05em] text-[var(--text-muted)]">
-                  CloudWise AI · Evaluating context…
+                  CloudWise AI · Evaluating context
+                  <span className="cw-thinking" aria-hidden="true"><i /><i /><i /></span>
                 </div>
                 <LiquidGlassSkeleton className="h-3.5 w-3/4" />
                 <LiquidGlassSkeleton className="h-3.5 w-1/2" />
